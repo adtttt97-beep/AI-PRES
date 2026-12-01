@@ -450,6 +450,193 @@ async function icon(Comp, hex, size = 256) {
     s.addNotes("운영 방식. 01~03 단계별 담당 그룹을 명시하고, 강나형이 모든 단계에 걸쳐 있다는 점을 하단 메시지로 정리했습니다. 단계별 세부 업무(설명 2줄)는 실제 제안 과업에 맞게 수정하세요.");
   }
 
+  // ════════════════════════════════════════════════════
+  // 업무 관리 A안 — 사이클형 (이해 → 발굴 → 제안 → 실행) + 월간 미팅 + 협업
+  // ════════════════════════════════════════════════════
+  pres.addSection({ title: "업무 관리" });
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "업무 관리" });
+    tx(s, "업무 관리", { x: 0.6, y: 0.5, w: 4, h: 0.3, fontSize: 12, bold: true, color: EXE });
+    tx(s, "Brief를 기다리지 않고, 먼저 제안합니다", { x: 0.6, y: 0.82, w: 12.1, h: 0.6, fontSize: 28, bold: true, color: INK });
+    tx(s, "한국마즈의 Business · Corporate Affairs 목표에서 출발해, 스토리와 기회를 선제적으로 발굴합니다",
+      { x: 0.6, y: 1.45, w: 12.1, h: 0.35, fontSize: 14, color: MUTE });
+
+    const steps = [
+      { no: "01", en: "Understand", k: "이해", d: "한국마즈의 Business · CA 목표와\n우선순위를 함께 정렬" },
+      { no: "02", en: "Discover", k: "발굴", d: "미디어 · 소비자 트렌드 상시 파악\n주요 미디어와 장기적 관계 구축" },
+      { no: "03", en: "Propose", k: "제안", d: "새로운 커뮤니케이션 기회와\n플랜을 선제적으로 제안" },
+      { no: "04", en: "Execute", k: "실행", d: "기획부터 실행까지 직접 수행\n성과로 증명" },
+    ];
+    const x0 = 0.6, gap = 0.3, cw = (12.13 - gap * 3) / 4, y = 2.1;
+    const colX = (i) => x0 + i * (cw + gap);
+    steps.forEach((st, i) => {
+      const x = colX(i);
+      s.addShape(pres.shapes.LINE, { x, y, w: cw, h: 0, line: { color: INK, width: 1.25 } });
+      tx(s, [
+        { text: st.no + "  ", options: { color: EXE, bold: true } },
+        { text: st.en, options: { color: MUTE } },
+      ], { x, y: y + 0.15, w: cw, h: 0.3, fontSize: 12 });
+      tx(s, st.k, { x, y: y + 0.5, w: cw, h: 0.5, fontSize: 22, bold: true, color: INK });
+      tx(s, st.d, { x, y: y + 1.05, w: cw, h: 0.62, fontSize: 12, color: INK, lineSpacingMultiple: 1.15, valign: "top" });
+      if (i < 3) tx(s, "→", { x: x + cw, y: y + 0.5, w: gap, h: 0.5, fontSize: 16, color: "B3B9C5", align: "center", valign: "middle" });
+    });
+
+    // role brackets: advisory 01–03, execution 02–04 (overlap = 강나형)
+    const bracket = (i0, i1, by, color, label, names, align) => {
+      const x = colX(i0), w = colX(i1) + cw - x;
+      s.addShape(pres.shapes.LINE, { x, y: by, w, h: 0, line: { color, width: 2.25 } });
+      s.addShape(pres.shapes.LINE, { x, y: by - 0.12, w: 0, h: 0.12, line: { color, width: 2.25 } });
+      s.addShape(pres.shapes.LINE, { x: x + w, y: by - 0.12, w: 0, h: 0.12, line: { color, width: 2.25 } });
+      tx(s, [
+        { text: label + "   ", options: { bold: true, color } },
+        { text: names, options: { color: INK } },
+      ], { x, y: by + 0.06, w, h: 0.3, fontSize: 11, align });
+    };
+    bracket(0, 2, 4.0, ADV, "전략 자문", "윤용로 · 박수진 · 강나형", "left");
+    bracket(1, 3, 4.5, EXE, "실행", "강나형 · 박혜미 · 손영은", "right");
+
+    // Monthly meeting
+    const by = 5.15, bh = 1.75, mw = 7.75;
+    s.addShape(pres.shapes.RECTANGLE, { x: 0.6, y: by, w: mw, h: bh, fill: { color: BG2 }, line: { type: "none" }, objectName: "monthly" });
+    tx(s, [
+      { text: "월간 미팅", options: { bold: true, color: INK, fontSize: 16 } },
+      { text: "    매월 정기 보고 · 자문 그룹과 실행 그룹 함께 참석", options: { color: MUTE, fontSize: 11 } },
+    ], { x: 0.9, y: by + 0.2, w: mw - 0.6, h: 0.35, valign: "middle" });
+    const ag = [
+      ["전월 성과 리뷰", "정량 · 정성 실적\n미디어 반응 분석"],
+      ["트렌드 인사이트", "미디어 · 소비자 동향\n기회 요인 도출"],
+      ["신규 기회 제안", "스토리 · 캠페인\n아이디어 제안"],
+      ["차월 계획 확정", "우선순위 · 일정\n공동 합의"],
+    ];
+    const aw = (mw - 0.6 - 0.2 * 3) / 4;
+    ag.forEach(([t, d], i) => {
+      const x = 0.9 + i * (aw + 0.2);
+      s.addShape(pres.shapes.LINE, { x, y: by + 0.72, w: aw, h: 0, line: { color: "C3C8D1", width: 0.75 } });
+      tx(s, [
+        { text: `0${i + 1} `, options: { color: EXE, bold: true } },
+        { text: t, options: { color: INK, bold: true } },
+      ], { x, y: by + 0.82, w: aw, h: 0.3, fontSize: 12 });
+      tx(s, d, { x, y: by + 1.15, w: aw, h: 0.5, fontSize: 11, color: MUTE, lineSpacingMultiple: 1.1, valign: "top" });
+    });
+
+    // Collaboration
+    const cx = 0.6 + mw + 0.3, cwid = 12.73 - cx;
+    s.addShape(pres.shapes.RECTANGLE, { x: cx, y: by, w: cwid, h: bh, fill: { color: INK }, line: { type: "none" }, objectName: "collab" });
+    tx(s, "협업 방식", { x: cx + 0.3, y: by + 0.2, w: cwid - 0.6, h: 0.35, fontSize: 16, bold: true, color: WHITE, valign: "middle" });
+    tx(s, [
+      { text: "상시 소통  ", options: { bold: true, color: "FFB49E" } },
+      { text: "이슈 발생 시 즉시 공유", options: { color: WHITE, breakLine: true } },
+      { text: "공동 기획  ", options: { bold: true, color: "FFB49E" } },
+      { text: "기획 초기 단계부터 함께 참여", options: { color: WHITE, breakLine: true } },
+      { text: "즉시 반영  ", options: { bold: true, color: "FFB49E" } },
+      { text: "미팅 결과를 다음 실행에 반영", options: { color: WHITE } },
+    ], { x: cx + 0.3, y: by + 0.7, w: cwid - 0.5, h: 0.95, fontSize: 12, paraSpaceAfter: 5, valign: "top" });
+
+    s.addNotes("업무 관리 A안(사이클형). 01 이해 → 02 발굴 → 03 제안 → 04 실행의 흐름 아래에 전략 자문(01~03)과 실행(02~04) 담당을 겹쳐 표시해, 자문과 실무가 연결되는 지점을 보여줍니다. 하단은 월간 미팅 안건과 협업 방식입니다.");
+  }
+
+  // ════════════════════════════════════════════════════
+  // 업무 관리 B안 — 전환(From→To) + 월간 미팅 + 운영 캘린더
+  // ════════════════════════════════════════════════════
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "업무 관리" });
+    tx(s, "업무 관리", { x: 0.6, y: 0.5, w: 4, h: 0.3, fontSize: 12, bold: true, color: EXE });
+    tx(s, "Brief 실행을 넘어, 한국마즈의 목표에서 출발합니다", { x: 0.6, y: 0.82, w: 12.1, h: 0.6, fontSize: 28, bold: true, color: INK });
+    tx(s, "전략 자문과 실무를 하나로 연결해, 제안이 성과로 이어지는 업무 관리 체계",
+      { x: 0.6, y: 1.45, w: 12.1, h: 0.35, fontSize: 14, color: MUTE });
+
+    // ── Left: From → To
+    const L = 0.6, LW = 5.5, ty = 2.1;
+    tx(s, "일반적인 대행", { x: L, y: ty, w: 2.0, h: 0.3, fontSize: 11, bold: true, color: MUTE, valign: "bottom" });
+    tx(s, "우리의 방식", { x: L + 2.45, y: ty, w: 3.0, h: 0.3, fontSize: 11, bold: true, color: EXE, valign: "bottom" });
+    s.addShape(pres.shapes.LINE, { x: L, y: ty + 0.38, w: LW, h: 0, line: { color: INK, width: 1.25 } });
+    const shifts = [
+      ["Brief를 받아 실행", "Business · CA 목표에서 기획"],
+      ["요청이 오면 대응", "스토리와 기회를 선제적으로 발굴"],
+      ["필요할 때 매체 접촉", "주요 미디어와 장기적 관계 구축"],
+      ["결과만 보고", "트렌드 인사이트와 새 플랜 제안"],
+    ];
+    const rh = 0.6;
+    shifts.forEach(([f, t], i) => {
+      const y = ty + 0.45 + i * rh;
+      tx(s, f, { x: L, y, w: 2.0, h: rh, fontSize: 12, color: MUTE, valign: "middle" });
+      tx(s, "→", { x: L + 2.0, y, w: 0.4, h: rh, fontSize: 14, color: EXE, align: "center", valign: "middle" });
+      tx(s, t, { x: L + 2.45, y, w: LW - 2.45, h: rh, fontSize: 13, bold: true, color: INK, valign: "middle" });
+      s.addShape(pres.shapes.LINE, { x: L, y: y + rh, w: LW, h: 0, line: { color: LINE, width: 0.75 } });
+    });
+
+    // Left bottom: advisory x execution
+    const ly = 5.25, lh = 1.65;
+    s.addShape(pres.shapes.RECTANGLE, { x: L, y: ly, w: LW, h: lh, fill: { color: INK }, line: { type: "none" }, objectName: "adv-exe" });
+    tx(s, "전략 자문 × 실행", { x: L + 0.3, y: ly + 0.18, w: LW - 0.6, h: 0.35, fontSize: 16, bold: true, color: WHITE });
+    tx(s, "자문 그룹이 방향과 리스크를 판단하고, 실행 그룹이 같은 맥락에서 바로 실행합니다.",
+      { x: L + 0.3, y: ly + 0.55, w: LW - 0.6, h: 0.5, fontSize: 12, color: "D5D9E2", lineSpacingMultiple: 1.1, valign: "top" });
+    tx(s, [
+      { text: "전략 자문 ", options: { bold: true, color: "A9B8D6" } },
+      { text: "윤용로 · 박수진 · 강나형", options: { color: WHITE } },
+      { text: "     실행 ", options: { bold: true, color: "FFB49E" } },
+      { text: "강나형 · 박혜미 · 손영은", options: { color: WHITE } },
+    ], { x: L + 0.3, y: ly + 1.15, w: LW - 0.5, h: 0.3, fontSize: 11 });
+
+    // ── Right: Monthly meeting + calendar
+    const R = 6.55, RW = 12.73 - R;
+    tx(s, [
+      { text: "월간 미팅", options: { bold: true, color: INK, fontSize: 16 } },
+      { text: "   매월 정기 보고", options: { color: MUTE, fontSize: 11 } },
+    ], { x: R, y: ty - 0.05, w: RW, h: 0.35, valign: "bottom" });
+    s.addShape(pres.shapes.LINE, { x: R, y: ty + 0.38, w: RW, h: 0, line: { color: INK, width: 1.25 } });
+    const ag = [
+      ["전월 성과 리뷰", "정량 · 정성 실적\n미디어 반응"],
+      ["트렌드 인사이트", "미디어 · 소비자\n동향 공유"],
+      ["신규 기회 제안", "스토리 · 캠페인\n아이디어"],
+      ["차월 계획 확정", "우선순위 · 일정\n공동 합의"],
+    ];
+    const aw = (RW - 0.2 * 3) / 4;
+    ag.forEach(([t, d], i) => {
+      const x = R + i * (aw + 0.2);
+      tx(s, `0${i + 1}`, { x, y: ty + 0.55, w: aw, h: 0.35, fontSize: 18, bold: true, color: EXE });
+      tx(s, t, { x, y: ty + 0.92, w: aw, h: 0.3, fontSize: 12, bold: true, color: INK });
+      tx(s, d, { x, y: ty + 1.24, w: aw, h: 0.5, fontSize: 11, color: MUTE, lineSpacingMultiple: 1.1, valign: "top" });
+    });
+
+    // calendar M1–M12
+    const cy = 4.2, lw = 1.35, mw = (RW - lw) / 12, rH = 0.36;
+    for (let m = 0; m < 12; m++) {
+      tx(s, `M${m + 1}`, { x: R + lw + m * mw, y: cy, w: mw, h: 0.28, fontSize: 10, color: MUTE, align: "center", valign: "middle" });
+    }
+    s.addShape(pres.shapes.LINE, { x: R, y: cy + 0.32, w: RW, h: 0, line: { color: LINE, width: 0.75 } });
+    const rowsC = [
+      { n: "상시 모니터링", type: "bar", c: EXE_T },
+      { n: "월간 미팅", type: "dots", c: INK, months: [...Array(12).keys()] },
+      { n: "분기 전략 점검", type: "dots", c: ADV, months: [2, 5, 8, 11] },
+    ];
+    rowsC.forEach((r, i) => {
+      const y = cy + 0.42 + i * (rH + 0.08);
+      tx(s, r.n, { x: R, y, w: lw, h: rH, fontSize: 11, bold: true, color: INK, valign: "middle" });
+      if (r.type === "bar") {
+        s.addShape(pres.shapes.RECTANGLE, { x: R + lw + 0.04, y: y + 0.07, w: RW - lw - 0.08, h: rH - 0.14,
+          fill: { color: r.c }, line: { type: "none" } });
+        tx(s, "미디어 · 소비자 트렌드, 이슈", { x: R + lw + 0.15, y, w: RW - lw - 0.3, h: rH, fontSize: 10, color: EXE, valign: "middle" });
+      } else {
+        r.months.forEach((m) => {
+          s.addShape(pres.shapes.RECTANGLE, { x: R + lw + m * mw + 0.04, y: y + 0.07, w: mw - 0.08, h: rH - 0.14,
+            fill: { color: r.c }, line: { type: "none" } });
+        });
+      }
+    });
+    tx(s, "* 이슈 발생 시 수시 보고 · 즉시 대응", { x: R, y: cy + 1.75, w: RW, h: 0.28, fontSize: 10, color: MUTE });
+
+    // deliverable
+    const dy = 6.35;
+    s.addShape(pres.shapes.LINE, { x: R, y: dy - 0.12, w: RW, h: 0, line: { color: LINE, width: 0.75 } });
+    tx(s, [
+      { text: "월간 보고서  ", options: { bold: true, color: INK } },
+      { text: "전월 실적(정량 · 정성) · 미디어 반응 · 트렌드 인사이트 · 차월 계획", options: { color: MUTE } },
+    ], { x: R, y: dy, w: RW, h: 0.4, fontSize: 11, valign: "middle" });
+
+    s.addNotes("업무 관리 B안(전환형). 왼쪽은 '일반적인 대행'과 우리 방식의 차이, 오른쪽은 월간 미팅 안건과 12개월 운영 리듬입니다. 계약 시작 월을 알 수 없어 M1~M12로 표기했으며, 분기 전략 점검은 제안 항목입니다.");
+  }
+
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
   console.log("wrote", OUT);
