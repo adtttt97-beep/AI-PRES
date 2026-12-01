@@ -73,6 +73,13 @@ async function icon(Comp, hex, size = 256) {
     slideNumber: { x: 12.3, y: 6.95, w: 0.5, h: 0.3, fontSize: 10, color: MUTE, align: "right" },
   });
 
+  pres.defineSlideMaster({
+    title: "PLAIN",
+    background: { color: WHITE },
+    objects: [],
+    slideNumber: { x: 12.3, y: 6.95, w: 0.5, h: 0.3, fontSize: 10, color: MUTE, align: "right" },
+  });
+
   const header = (s, eyebrow, title) => {
     s.addText(eyebrow, { placeholder: "eyebrow" });
     s.addText(title, { placeholder: "title" });
@@ -152,6 +159,75 @@ async function icon(Comp, hex, size = 256) {
     });
 
     s.addNotes("핵심 역량 요약. 01 구조(전략-실행 연결), 02 인력(시니어 전담), 03 전문 분야(FMCG·기업 PR)의 순서로, '어떻게 일하는가 → 누가 하는가 → 무엇을 잘하는가'를 따라 읽히도록 배치했습니다. 하단에 5인 명단과 역할을 배치했습니다.");
+  }
+
+  // ════════════════════════════════════════════════════
+  // Slide 0-B — WHY US 대안 (에디토리얼형)
+  // ════════════════════════════════════════════════════
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "핵심 역량" });
+
+    // ── Left: headline + staircase team
+    tx(s, "핵심 역량", { x: 0.6, y: 0.6, w: 4.3, h: 0.3, fontSize: 12, bold: true, color: EXE });
+    tx(s, "전략부터 실행까지,\n시니어가 직접\n책임집니다", { x: 0.6, y: 1.0, w: 4.5, h: 1.95,
+      fontSize: 34, bold: true, color: INK, lineSpacingMultiple: 1.08, valign: "top", objectName: "headline" });
+
+    const L = 0.6, colW = 2.15, R = L + colW, W = colW * 2; // two columns, 4.3" total
+    const hy = 3.7;
+    tx(s, "전략 자문", { x: L, y: hy, w: colW, h: 0.3, fontSize: 11, bold: true, color: ADV, valign: "bottom" });
+    tx(s, "실행", { x: R + 0.15, y: hy, w: colW - 0.15, h: 0.3, fontSize: 11, bold: true, color: EXE, valign: "bottom" });
+    s.addShape(pres.shapes.LINE, { x: L, y: hy + 0.38, w: W, h: 0, line: { color: INK, width: 1.25 } });
+    s.addShape(pres.shapes.LINE, { x: R, y: hy + 0.38, w: 0, h: 2.6, line: { color: LINE, width: 0.75 } });
+
+    const rows = [["윤용로", "L"], ["박수진", "L"], ["강나형", "B"], ["박혜미", "R"], ["손영은", "R"]];
+    const ry0 = hy + 0.5, rh = 0.5;
+    rows.forEach(([n, side], i) => {
+      const y = ry0 + i * rh;
+      if (side === "B") {
+        s.addShape(pres.shapes.RECTANGLE, { x: L, y: y + 0.03, w: W, h: rh - 0.06, fill: { color: EXE },
+          line: { type: "none" }, objectName: "bridge-row" });
+        tx(s, n, { x: L + 0.15, y, w: 1.5, h: rh, fontSize: 16, bold: true, color: WHITE, valign: "middle" });
+        tx(s, "전략 자문 + 실행 겸임", { x: L + 1.6, y, w: W - 1.75, h: rh, fontSize: 11, bold: true, color: WHITE,
+          align: "right", valign: "middle" });
+      } else {
+        const x = side === "L" ? L : R + 0.15;
+        tx(s, n, { x, y, w: colW - 0.15, h: rh, fontSize: 16, bold: true, color: INK, valign: "middle" });
+      }
+    });
+
+    // ── Right: three editorial rows
+    const X = 5.75, RW = 12.73 - X, top = 0.75, h = 2.0;
+    s.addShape(pres.shapes.LINE, { x: X, y: top, w: RW, h: 0, line: { color: INK, width: 1.25 } });
+    const items = [
+      { no: "01", en: "Strategy & Execution", t: "전략과 실행이 끊기지 않는 통합 PR팀",
+        d: "전략을 설계한 인력이 실행 단계까지 직접 참여합니다.",
+        tags: ["자문 3인", "실행 3인", "1인 겸임"] },
+      { no: "02", en: "Senior Expertise", t: "시니어가 직접 판단하고 움직이는 전담 체제",
+        d: "풍부한 경력과 전략적 판단력을 갖춘 인력이 전담합니다.",
+        tags: ["시니어 중심", "전담 배치"] },
+      { no: "03", en: "Industry & Corporate PR", t: "FMCG 산업 이해와 기업 PR 전문성",
+        d: "산업 맥락을 이해한 상태에서 평판·브랜드·이슈를 함께 다룹니다.",
+        tags: ["FMCG", "기업 평판", "브랜드 PR", "이슈 관리"] },
+    ];
+    items.forEach((it, i) => {
+      const y = top + i * h;
+      tx(s, it.no, { x: X, y: y + 0.22, w: 1.0, h: 0.6, fontSize: 30, bold: true, color: EXE, valign: "top" });
+      tx(s, it.en, { x: X + 1.15, y: y + 0.25, w: RW - 1.15, h: 0.28, fontSize: 11, color: MUTE, valign: "top" });
+      tx(s, it.t, { x: X + 1.15, y: y + 0.55, w: RW - 1.15, h: 0.5, fontSize: 20, bold: true, color: INK, valign: "top" });
+      tx(s, it.d, { x: X + 1.15, y: y + 1.07, w: RW - 1.15, h: 0.32, fontSize: 13, color: MUTE, valign: "top" });
+      let tx0 = X + 1.15;
+      it.tags.forEach((t) => {
+        const tw = 0.26 + t.length * 0.13;
+        s.addShape(pres.shapes.RECTANGLE, { x: tx0, y: y + 1.5, w: tw, h: 0.3, fill: { color: WHITE },
+          line: { color: "B9BEC8", width: 0.75 } });
+        tx(s, t, { x: tx0, y: y + 1.5, w: tw, h: 0.3, fontSize: 10, color: INK, align: "center", valign: "middle" });
+        tx0 += tw + 0.1;
+      });
+      s.addShape(pres.shapes.LINE, { x: X, y: y + h, w: RW, h: 0,
+        line: { color: i === 2 ? INK : LINE, width: i === 2 ? 1.25 : 0.75 } });
+    });
+
+    s.addNotes("핵심 역량 B안(에디토리얼형). 카드·아이콘을 빼고 선과 여백만으로 정리했습니다. 왼쪽 명단은 위에서 아래로 '전략 자문 → 겸임 → 실행' 계단 구조로 배치해, 이름만 나열하지 않고 팀이 전략에서 실행으로 이어지는 흐름을 보여줍니다.");
   }
 
   // ════════════════════════════════════════════════════
