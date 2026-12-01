@@ -99,6 +99,152 @@ async function icon(Comp, hex, size = 256) {
   };
 
   // ════════════════════════════════════════════════════
+  // 과제 이해 — 공통 데이터
+  // ════════════════════════════════════════════════════
+  const phImg = async (w, h, label) => {
+    const W = Math.round(w * 150), H = Math.round(h * 150);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#DDE1E8"/><stop offset="1" stop-color="#C9CED8"/></linearGradient></defs>
+      <rect width="100%" height="100%" fill="url(#g)"/>
+    </svg>`;
+    return "image/png;base64," + (await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64");
+  };
+  const PH_LABEL = "제품 이미지 영역 · 우클릭 › 그림 바꾸기";
+  const portfolio = [
+    { cat: "초콜릿", b: ["Snickers", "M&M's", "Twix", "Dove", "Maltesers"] },
+    { cat: "아이스크림 바", b: ["Snickers", "Twix"] },
+    { cat: "GMFC 껌·민트·과일맛 과자", b: ["Eclipse", "Skittles"] },
+    { cat: "시리얼·에너지바", b: ["Kellogg's"], k: true },
+    { cat: "견과류 바", b: ["BE-KIND"] },
+    { cat: "짭짤한 스낵", b: ["Pringles"], k: true },
+  ];
+  const ctx = [
+    { lab: "배경", en: "Why now", h: "Kellanova 인수로, 대표 브랜드가 한 회사에",
+      d: "Snickers · M&M's · Kellogg's · Pringles 등 대표 브랜드를 Mars Korea가 함께 운영하는 새로운 단계" },
+    { lab: "과제", en: "What", h: "기업 대외협력팀의 일원이 될 전략적 PR 파트너",
+      d: "마케팅팀 · 관련 부서와 긴밀히 협업해 기업 PR과 스낵 브랜드 PR을 통합 수행" },
+    { lab: "목표", en: "Goal", h: "브랜드의 강점을 장기적인 기업 평판으로",
+      d: "Mars Korea가 국내에서 존중받는 기업으로 자리매김" },
+  ];
+  const keywords = ["통합 PR", "내부 파트너십", "장기 평판"];
+
+  // ════════════════════════════════════════════════════
+  // 과제 이해 A안 — 좌: 배경·과제·목표 / 우: 이미지 위 브랜드 포트폴리오
+  // ════════════════════════════════════════════════════
+  pres.addSection({ title: "과제 이해" });
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "과제 이해" });
+    tx(s, "과제 이해", { x: 0.6, y: 0.5, w: 4, h: 0.3, fontSize: 12, bold: true, color: EXE });
+    tx(s, "강한 브랜드를, 존중받는 기업 평판으로", { x: 0.6, y: 0.82, w: 12.1, h: 0.6, fontSize: 28, bold: true, color: INK });
+    tx(s, "Mars Korea 2027 기업 PR 대행사 제안요청 핵심 정리", { x: 0.6, y: 1.45, w: 12.1, h: 0.35, fontSize: 14, color: MUTE });
+
+    // Left: context rows
+    const L = 0.6, LW = 5.65, y0 = 2.1, rh = 1.3;
+    s.addShape(pres.shapes.LINE, { x: L, y: y0, w: LW, h: 0, line: { color: INK, width: 1.25 } });
+    ctx.forEach((c, i) => {
+      const y = y0 + i * rh;
+      tx(s, [
+        { text: c.lab, options: { bold: true, color: EXE, fontSize: 15, breakLine: true } },
+        { text: c.en, options: { color: MUTE, fontSize: 10 } },
+      ], { x: L, y: y + 0.2, w: 1.0, h: 0.6, valign: "top" });
+      tx(s, c.h, { x: L + 1.1, y: y + 0.2, w: LW - 1.1, h: 0.36, fontSize: 15, bold: true, color: INK, valign: "top" });
+      tx(s, c.d, { x: L + 1.1, y: y + 0.6, w: LW - 1.1, h: 0.6, fontSize: 12, color: MUTE, lineSpacingMultiple: 1.12, valign: "top" });
+      s.addShape(pres.shapes.LINE, { x: L, y: y + rh, w: LW, h: 0, line: { color: i === 2 ? INK : LINE, width: i === 2 ? 1.25 : 0.75 } });
+    });
+    // keywords
+    const ky = y0 + rh * 3 + 0.3;
+    tx(s, "핵심 키워드", { x: L, y: ky, w: 1.0, h: 0.34, fontSize: 11, bold: true, color: INK, valign: "middle" });
+    let kx = L + 1.1;
+    keywords.forEach((k) => {
+      const w = 0.4 + k.length * 0.16;
+      s.addShape(pres.shapes.RECTANGLE, { x: kx, y: ky, w, h: 0.34, fill: { color: INK }, line: { type: "none" } });
+      tx(s, k, { x: kx, y: ky, w, h: 0.34, fontSize: 11, bold: true, color: WHITE, align: "center", valign: "middle" });
+      kx += w + 0.1;
+    });
+
+    // Right: faint product image + portfolio
+    const R = 6.65, RW = 12.73 - R, ry = 2.1, rhh = 4.8;
+    s.addImage({ data: await phImg(RW, rhh, PH_LABEL), x: R, y: ry, w: RW, h: rhh, transparency: 55,
+      altText: "Mars Korea 제품 이미지", objectName: "product-bg-A" });
+    tx(s, [
+      { text: "대상 스낵 브랜드", options: { bold: true, color: INK, fontSize: 15 } },
+      { text: "   6개 카테고리 · 10개 브랜드", options: { color: MUTE, fontSize: 11 } },
+    ], { x: R + 0.3, y: ry + 0.25, w: RW - 0.6, h: 0.4, valign: "middle" });
+    const gx = R + 0.3, gw = (RW - 0.6 - 0.15) / 2, gh = 1.08, gy = ry + 0.8;
+    portfolio.forEach((p, i) => {
+      const x = gx + (i % 2) * (gw + 0.15), y = gy + Math.floor(i / 2) * (gh + 0.12);
+      s.addShape(pres.shapes.RECTANGLE, { x, y, w: gw, h: gh, fill: { color: WHITE, transparency: 8 }, line: { type: "none" },
+        objectName: `brand-cell-${i + 1}` });
+      tx(s, p.cat, { x: x + 0.2, y: y + 0.14, w: gw - 0.4, h: 0.26, fontSize: 10, bold: true, color: MUTE });
+      tx(s, p.b.join("  ·  "), { x: x + 0.2, y: y + 0.42, w: gw - 0.4, h: 0.55, fontSize: p.b.length > 3 ? 12 : 14,
+        bold: true, color: INK, valign: "top", lineSpacingMultiple: 1.1 });
+      if (p.k) s.addShape(pres.shapes.OVAL, { x: x + gw - 0.32, y: y + 0.18, w: 0.13, h: 0.13, fill: { color: EXE }, line: { type: "none" } });
+    });
+    s.addShape(pres.shapes.OVAL, { x: R + 0.32, y: ry + rhh - 0.33, w: 0.12, h: 0.12, fill: { color: EXE }, line: { type: "none" } });
+    tx(s, "Kellanova 인수로 합류한 브랜드", { x: R + 0.52, y: ry + rhh - 0.42, w: 4, h: 0.3, fontSize: 10, color: INK, valign: "middle" });
+
+    s.addNotes("과제 이해 A안. 왼쪽은 RFP의 배경·과제·목표, 오른쪽은 대상 브랜드 포트폴리오입니다. 오른쪽 회색 이미지는 자리 표시용입니다. 우클릭 › 그림 바꾸기로 제품 이미지를 넣고, 그림 서식 › 투명도 55~70%로 조정하세요. 주황 점은 Kellanova 인수로 합류한 브랜드(Kellogg's, Pringles)입니다.");
+  }
+
+  // ════════════════════════════════════════════════════
+  // 과제 이해 B안 — 상단 이미지 밴드 + 3단 흐름 + 포트폴리오 스트립
+  // ════════════════════════════════════════════════════
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "과제 이해" });
+    const bandH = 2.55;
+    s.addImage({ data: await phImg(13.333, bandH, PH_LABEL), x: 0, y: 0, w: 13.333, h: bandH, transparency: 60,
+      altText: "Mars Korea 제품 이미지", objectName: "product-bg-B" });
+    tx(s, "과제 이해", { x: 0.6, y: 0.5, w: 4, h: 0.3, fontSize: 12, bold: true, color: EXE });
+    tx(s, "각 브랜드의 강점을\n장기적인 기업 평판으로", { x: 0.6, y: 0.85, w: 8, h: 1.25, fontSize: 30, bold: true, color: INK,
+      lineSpacingMultiple: 1.05, valign: "top" });
+    // keyword tags right side of band
+    let kx = 12.73;
+    [...keywords].reverse().forEach((k) => {
+      const w = 0.4 + k.length * 0.16;
+      kx -= w;
+      s.addShape(pres.shapes.RECTANGLE, { x: kx, y: 1.75, w, h: 0.34, fill: { color: INK }, line: { type: "none" } });
+      tx(s, k, { x: kx, y: 1.75, w, h: 0.34, fontSize: 11, bold: true, color: WHITE, align: "center", valign: "middle" });
+      kx -= 0.1;
+    });
+    tx(s, "핵심 키워드", { x: kx - 1.1, y: 1.75, w: 1.0, h: 0.34, fontSize: 11, bold: true, color: INK, align: "right", valign: "middle" });
+
+    // 3-step: 배경 → 과제 → 목표
+    const y = 2.95, gap = 0.5, cw = (12.13 - gap * 2) / 3;
+    ctx.forEach((c, i) => {
+      const x = 0.6 + i * (cw + gap);
+      s.addShape(pres.shapes.LINE, { x, y, w: cw, h: 0, line: { color: i === 2 ? EXE : INK, width: 1.25 } });
+      tx(s, [
+        { text: c.lab + "  ", options: { bold: true, color: EXE } },
+        { text: c.en, options: { color: MUTE } },
+      ], { x, y: y + 0.15, w: cw, h: 0.3, fontSize: 12 });
+      tx(s, c.h, { x, y: y + 0.5, w: cw, h: 0.72, fontSize: 16, bold: true, color: INK, valign: "top", lineSpacingMultiple: 1.08 });
+      tx(s, c.d, { x, y: y + 1.25, w: cw, h: 0.62, fontSize: 12, color: MUTE, valign: "top", lineSpacingMultiple: 1.12 });
+      if (i < 2) tx(s, "→", { x: x + cw, y: y + 0.5, w: gap, h: 0.4, fontSize: 18, color: "B3B9C5", align: "center", valign: "middle" });
+    });
+
+    // Portfolio strip
+    const py = 5.2, ph = 1.6;
+    s.addShape(pres.shapes.RECTANGLE, { x: 0.6, y: py, w: 12.13, h: ph, fill: { color: BG2 }, line: { type: "none" }, objectName: "portfolio" });
+    tx(s, [
+      { text: "대상 스낵 브랜드", options: { bold: true, color: INK, fontSize: 13, breakLine: true } },
+      { text: "6개 카테고리\n10개 브랜드", options: { color: MUTE, fontSize: 11 } },
+    ], { x: 0.85, y: py + 0.25, w: 1.6, h: 1.1, valign: "top", paraSpaceAfter: 4 });
+    const cx0 = 2.55, wts = [2.1, 1, 1.25, 1.05, 0.9, 1], tot = wts.reduce((a, b) => a + b, 0);
+    const avail = 12.73 - 0.2 - cx0;
+    portfolio.forEach((p, i) => {
+      const x = cx0 + wts.slice(0, i).reduce((a, b) => a + b, 0) / tot * avail, cwd = wts[i] / tot * avail;
+      s.addShape(pres.shapes.LINE, { x, y: py + 0.28, w: 0, h: ph - 0.56, line: { color: "C3C8D1", width: 0.75 } });
+      tx(s, p.cat, { x: x + 0.15, y: py + 0.25, w: cwd - 0.25, h: 0.45, fontSize: 10, bold: true, color: MUTE, valign: "top" });
+      tx(s, p.b.length > 3 ? "Snickers · M&M's · Twix\nDove · Maltesers" : p.b.join("\n"), { x: x + 0.15, y: py + 0.72, w: cwd - 0.25, h: 0.8, fontSize: 13,
+        bold: true, color: p.k ? EXE : INK, valign: "top", lineSpacingMultiple: 1.05 });
+    });
+    tx(s, "주황 표기: Kellanova 인수로 합류한 브랜드", { x: 0.6, y: py + ph + 0.08, w: 6, h: 0.25, fontSize: 10, color: MUTE });
+
+    s.addNotes("과제 이해 B안. 상단 밴드에 제품 이미지를 은은하게 깔고 핵심 메시지를 올렸습니다. 회색 이미지는 자리 표시용이며 우클릭 › 그림 바꾸기로 교체 후 투명도 60~75%를 권장합니다. 중단은 배경 → 과제 → 목표, 하단은 대상 브랜드입니다. 주황 브랜드는 Kellanova 인수로 합류한 브랜드입니다.");
+  }
+
+  // ════════════════════════════════════════════════════
   // Slide 0 — WHY US (핵심 역량 3가지 + 팀 명단)
   // ════════════════════════════════════════════════════
   pres.addSection({ title: "핵심 역량" });
