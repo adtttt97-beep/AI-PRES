@@ -3,7 +3,7 @@ const pptxgen = require("pptxgenjs");
 const React = require("react");
 const ReactDOMServer = require("react-dom/server");
 const sharp = require("sharp");
-const { FaCompass, FaBolt, FaLink, FaUser, FaChartLine } = require("react-icons/fa6");
+const { FaCompass, FaBolt, FaLink, FaUser, FaChartLine, FaUserTie, FaBuilding } = require("react-icons/fa6");
 const { applyTheme } = require(
   "/root/.claude/skills/synced/2c5b7daf-3202-4875-84da-f6e21fc26b84_907ed1dd-2962-4f55-bacc-cab847240f90/pptx/scripts/apply_theme.js"
 );
@@ -56,6 +56,8 @@ async function icon(Comp, hex, size = 256) {
     user: await icon(FaUser, "A7AEBB"),
     userW: await icon(FaUser, "8C95A8"),
     loopW: await icon(FaChartLine, HEX.white),
+    tieW: await icon(FaUserTie, HEX.white),
+    bldgW: await icon(FaBuilding, HEX.white),
   };
 
   // ── Layout: title only ───────────────────────────────
@@ -88,6 +90,69 @@ async function icon(Comp, hex, size = 256) {
     tx(s, name, { x: x + 1.08, y: y + 0.2, w: w - 1.2, h: 0.42, fontSize: 18, bold: true, color: INK, valign: "middle" });
     tx(s, "[직함 / 소속]", { x: x + 1.08, y: y + 0.62, w: w - 1.2, h: 0.32, fontSize: 11, color: MUTE, valign: "top" });
   };
+
+  // ════════════════════════════════════════════════════
+  // Slide 0 — WHY US (핵심 역량 3가지 + 팀 명단)
+  // ════════════════════════════════════════════════════
+  pres.addSection({ title: "핵심 역량" });
+  {
+    const s = pres.addSlide({ masterName: "TITLE_ONLY", sectionTitle: "핵심 역량" });
+    header(s, "WHY US", "전략부터 실행까지, 시니어가 직접 책임집니다");
+
+    const pillars = [
+      { no: "01", en: "Strategy & Execution", ic: IC.linkW, c: ADV,
+        h: "전략과 실행이 끊기지 않는\n통합 PR팀",
+        d: "전략을 설계한 인력이 실행에 직접 참여해, 기획 의도가 현장까지 그대로 이어집니다" },
+      { no: "02", en: "Senior Expertise", ic: IC.tieW, c: INK,
+        h: "시니어가 직접 판단하고\n움직이는 전담 체제",
+        d: "풍부한 경력과 전략적 판단력을 갖춘 시니어 중심의 전담 인력으로 구성됩니다" },
+      { no: "03", en: "Industry & Corporate PR", ic: IC.bldgW, c: EXE,
+        h: "FMCG 산업 이해와\n기업 PR 전문성",
+        d: "FMCG 산업 이해를 바탕으로 기업 평판·브랜드 PR·이슈 관리까지 아우릅니다" },
+    ];
+    const x0 = 0.6, gap = 0.3, w = (12.13 - gap * 2) / 3, y = 1.85, h = 3.15;
+    pillars.forEach((p, i) => {
+      const x = x0 + i * (w + gap);
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.1, fill: { color: WHITE },
+        line: { color: LINE, width: 0.75 }, objectName: `pillar-${p.no}`,
+        shadow: { type: "outer", color: "000000", opacity: 0.07, blur: 8, offset: 2, angle: 90 } });
+      tx(s, p.no, { x: x + 0.35, y: y + 0.25, w: 1.4, h: 0.75, fontSize: 40, bold: true, color: p.c, valign: "middle" });
+      s.addShape(pres.shapes.OVAL, { x: x + w - 0.95, y: y + 0.32, w: 0.6, h: 0.6, fill: { color: p.c }, line: { type: "none" } });
+      s.addImage({ data: p.ic, x: x + w - 0.8, y: y + 0.47, w: 0.3, h: 0.3, altText: p.en });
+      tx(s, p.en, { x: x + 0.35, y: y + 1.1, w: w - 0.7, h: 0.3, fontSize: 12, bold: true, color: p.c, charSpacing: 1 });
+      tx(s, p.h, { x: x + 0.35, y: y + 1.45, w: w - 0.7, h: 0.8, fontSize: 18, bold: true, color: INK,
+        lineSpacingMultiple: 1.1, valign: "top" });
+      tx(s, p.d, { x: x + 0.35, y: y + 2.3, w: w - 0.7, h: 0.6, fontSize: 12, color: MUTE,
+        lineSpacingMultiple: 1.15, valign: "top" });
+    });
+
+    // Team strip — names + roles
+    const ty = 5.35, th = 1.35;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: ty, w: 12.13, h: th, rectRadius: 0.1, fill: { color: INK },
+      line: { type: "none" }, objectName: "team-strip" });
+    tx(s, [
+      { text: "TEAM", options: { fontSize: 11, bold: true, color: "FFB49E", charSpacing: 3, breakLine: true } },
+      { text: "5인 전담팀", options: { fontSize: 17, bold: true, color: WHITE } },
+    ], { x: 0.95, y: ty, w: 1.6, h: th, valign: "middle", paraSpaceAfter: 2 });
+    const ADV_L = "A9B8D6", EXE_L = "FFB49E";
+    const team = [
+      { n: "윤용로", r: [["전략 자문", ADV_L]] },
+      { n: "박수진", r: [["전략 자문", ADV_L]] },
+      { n: "강나형", r: [["전략 자문", ADV_L], [" + ", "8C95A8"], ["실행", EXE_L]] },
+      { n: "박혜미", r: [["실행", EXE_L]] },
+      { n: "손영은", r: [["실행", EXE_L]] },
+    ];
+    const nx0 = 2.75, nw = (12.45 - nx0) / 5;
+    team.forEach((m, i) => {
+      const x = nx0 + i * nw;
+      if (i > 0) s.addShape(pres.shapes.LINE, { x: x - 0.1, y: ty + 0.38, w: 0, h: th - 0.76, line: { color: "3A4256", width: 0.75 } });
+      tx(s, m.n, { x, y: ty + 0.3, w: nw - 0.2, h: 0.48, fontSize: 20, bold: true, color: WHITE, valign: "middle" });
+      tx(s, m.r.map(([t, c]) => ({ text: t, options: { color: c } })),
+        { x, y: ty + 0.8, w: nw - 0.2, h: 0.3, fontSize: 12, bold: true, valign: "middle" });
+    });
+
+    s.addNotes("핵심 역량 요약. 01 구조(전략-실행 연결), 02 인력(시니어 전담), 03 전문 분야(FMCG·기업 PR)의 순서로, '어떻게 일하는가 → 누가 하는가 → 무엇을 잘하는가'를 따라 읽히도록 배치했습니다. 하단에 5인 명단과 역할을 배치했습니다.");
+  }
 
   // ════════════════════════════════════════════════════
   // Slide 1 — 조직도 A (계층형: 두 그룹 + 브리지)
