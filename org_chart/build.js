@@ -1,0 +1,315 @@
+const path = require("path");
+const pptxgen = require("pptxgenjs");
+const React = require("react");
+const ReactDOMServer = require("react-dom/server");
+const sharp = require("sharp");
+const { FaCompass, FaBolt, FaLink, FaUser, FaChartLine } = require("react-icons/fa6");
+const { applyTheme } = require(
+  "/root/.claude/skills/synced/2c5b7daf-3202-4875-84da-f6e21fc26b84_907ed1dd-2962-4f55-bacc-cab847240f90/pptx/scripts/apply_theme.js"
+);
+
+const OUT = process.argv[2] || "team_org.pptx";
+
+// ── Palette ─────────────────────────────────────────────
+// Advisory = deep slate (무게·신뢰), Execution = vermilion (속도·현장), Bridge = ink
+const HEX = {
+  ink: "161B26",
+  adv: "2E3D5C",
+  exe: "E0522B",
+  advTint: "E7EBF2",
+  exeTint: "FBE7E0",
+  mute: "6B7280",
+  line: "D5D9E0",
+  white: "FFFFFF",
+  bg2: "F4F5F8",
+};
+const THEME = {
+  name: "Advisory x Execution",
+  headFontFace: "Malgun Gothic",
+  bodyFontFace: "Malgun Gothic",
+  colors: {
+    dk1: HEX.ink, lt1: HEX.white, dk2: HEX.adv, lt2: HEX.bg2,
+    accent1: HEX.exe, accent2: HEX.adv, accent3: HEX.advTint, accent4: HEX.exeTint,
+    accent5: HEX.mute, accent6: HEX.line, hlink: HEX.adv, folHlink: HEX.mute,
+  },
+};
+
+async function icon(Comp, hex, size = 256) {
+  const svg = ReactDOMServer.renderToStaticMarkup(React.createElement(Comp, { color: "#" + hex, size: String(size) }));
+  const buf = await sharp(Buffer.from(svg)).png().toBuffer();
+  return "image/png;base64," + buf.toString("base64");
+}
+
+(async () => {
+  const pres = new pptxgen();
+  pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
+  pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
+  pres.title = "조직도 및 팀 소개";
+  const C = pres.SchemeColor;
+  const ADV = C.text2, EXE = C.accent1, INK = C.text1, WHITE = C.background1;
+  const ADV_T = C.accent3, EXE_T = C.accent4, MUTE = C.accent5, LINE = C.accent6, BG2 = C.background2;
+
+  const IC = {
+    advW: await icon(FaCompass, HEX.white),
+    exeW: await icon(FaBolt, HEX.white),
+    linkW: await icon(FaLink, HEX.white),
+    user: await icon(FaUser, "A7AEBB"),
+    userW: await icon(FaUser, "8C95A8"),
+    loopW: await icon(FaChartLine, HEX.white),
+  };
+
+  // ── Layout: title only ───────────────────────────────
+  pres.defineSlideMaster({
+    title: "TITLE_ONLY",
+    background: { color: WHITE },
+    objects: [
+      { placeholder: { options: { name: "eyebrow", type: "body", x: 0.6, y: 0.45, w: 8, h: 0.35,
+          fontSize: 12, bold: true, color: EXE, charSpacing: 3, margin: 0, valign: "middle" }, text: "" } },
+      { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.8, w: 12.1, h: 0.75,
+          fontSize: 30, bold: true, color: INK, margin: 0, valign: "middle", align: "left" }, text: "" } },
+    ],
+    slideNumber: { x: 12.3, y: 6.95, w: 0.5, h: 0.3, fontSize: 10, color: MUTE, align: "right" },
+  });
+
+  const header = (s, eyebrow, title) => {
+    s.addText(eyebrow, { placeholder: "eyebrow" });
+    s.addText(title, { placeholder: "title" });
+  };
+  const tx = (s, text, o) => s.addText(text, { isTextBox: true, margin: 0, ...o });
+
+  // Small person card (white, shadow) – used on slide 1
+  const personCard = (s, x, y, w, h, name, accent, id) => {
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: WHITE },
+      line: { color: LINE, width: 0.75 }, objectName: `card-${id}`,
+      shadow: { type: "outer", color: "000000", opacity: 0.08, blur: 6, offset: 2, angle: 90 } });
+    s.addShape(pres.shapes.OVAL, { x: x + 0.22, y: y + (h - 0.7) / 2, w: 0.7, h: 0.7, fill: { color: BG2 },
+      line: { color: LINE, width: 0.75 }, objectName: `photo-${id}` });
+    s.addImage({ data: IC.user, x: x + 0.39, y: y + (h - 0.7) / 2 + 0.17, w: 0.36, h: 0.36, altText: "사진 자리" });
+    tx(s, name, { x: x + 1.08, y: y + 0.2, w: w - 1.2, h: 0.42, fontSize: 18, bold: true, color: INK, valign: "middle" });
+    tx(s, "[직함 / 소속]", { x: x + 1.08, y: y + 0.62, w: w - 1.2, h: 0.32, fontSize: 11, color: MUTE, valign: "top" });
+  };
+
+  // ════════════════════════════════════════════════════
+  // Slide 1 — 조직도 A (계층형: 두 그룹 + 브리지)
+  // ════════════════════════════════════════════════════
+  pres.addSection({ title: "조직도" });
+  {
+    const s = pres.addSlide({ masterName: "TITLE_ONLY", sectionTitle: "조직도" });
+    header(s, "ORGANIZATION", "전략과 실행이 하나로 연결된 팀 구조");
+
+    const bandX = 0.6, bandW = 12.13, bandH = 2.0, y1 = 1.95, y2 = 4.55;
+    // bands
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: bandX, y: y1, w: bandW, h: bandH, rectRadius: 0.12,
+      fill: { color: ADV_T }, line: { type: "none" }, objectName: "band-advisory" });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: bandX, y: y2, w: bandW, h: bandH, rectRadius: 0.12,
+      fill: { color: EXE_T }, line: { type: "none" }, objectName: "band-execution" });
+
+    // band labels
+    const label = (y, ic, color, en, ko, desc) => {
+      s.addShape(pres.shapes.OVAL, { x: 0.95, y: y + 0.32, w: 0.56, h: 0.56, fill: { color }, line: { type: "none" } });
+      s.addImage({ data: ic, x: 1.08, y: y + 0.45, w: 0.3, h: 0.3, altText: en });
+      tx(s, en, { x: 0.95, y: y + 1.0, w: 2.4, h: 0.28, fontSize: 10, bold: true, color, charSpacing: 2 });
+      tx(s, ko, { x: 0.95, y: y + 1.26, w: 2.4, h: 0.38, fontSize: 18, bold: true, color: INK });
+      tx(s, desc, { x: 0.95, y: y + 1.62, w: 2.4, h: 0.28, fontSize: 11, color: MUTE });
+    };
+    label(y1, IC.advW, ADV, "STRATEGIC ADVISORY", "전략 자문", "방향 설정 · 리스크 판단");
+    label(y2, IC.exeW, EXE, "EXECUTION", "실행", "기획 · 운영 · 성과 관리");
+
+    // member cards
+    const cw = 2.5, ch = 1.15, cx1 = 3.55, cx2 = 6.2;
+    personCard(s, cx1, y1 + (bandH - ch) / 2, cw, ch, "윤용로", ADV, "yun");
+    personCard(s, cx2, y1 + (bandH - ch) / 2, cw, ch, "박수진", ADV, "park-sj");
+    personCard(s, cx1, y2 + (bandH - ch) / 2, cw, ch, "박혜미", EXE, "park-hm");
+    personCard(s, cx2, y2 + (bandH - ch) / 2, cw, ch, "손영은", EXE, "son");
+
+    // bridge card spanning both bands
+    const bx = 9.15, bw = 3.25, by = y1 + 0.3, bh = y2 + bandH - 0.3 - by;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: bx, y: by, w: bw, h: bh, rectRadius: 0.1, fill: { color: INK },
+      line: { type: "none" }, objectName: "card-bridge",
+      shadow: { type: "outer", color: "000000", opacity: 0.22, blur: 10, offset: 3, angle: 90 } });
+    // dual chips
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: bx + 0.35, y: by + 0.35, w: 1.15, h: 0.34, rectRadius: 0.17,
+      fill: { color: ADV }, line: { color: "8090B0", width: 0.75 } });
+    tx(s, "전략 자문", { x: bx + 0.35, y: by + 0.35, w: 1.15, h: 0.34, fontSize: 11, bold: true, color: WHITE, align: "center", valign: "middle" });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: bx + 1.6, y: by + 0.35, w: 0.85, h: 0.34, rectRadius: 0.17,
+      fill: { color: EXE }, line: { type: "none" } });
+    tx(s, "실행", { x: bx + 1.6, y: by + 0.35, w: 0.85, h: 0.34, fontSize: 11, bold: true, color: WHITE, align: "center", valign: "middle" });
+
+    s.addShape(pres.shapes.OVAL, { x: bx + 0.35, y: by + 1.0, w: 1.05, h: 1.05, fill: { color: "2A3142" },
+      line: { color: "4A5368", width: 1 }, objectName: "photo-kang" });
+    s.addImage({ data: IC.userW, x: bx + 0.62, y: by + 1.27, w: 0.5, h: 0.5, altText: "사진 자리" });
+    tx(s, "강나형", { x: bx + 0.35, y: by + 2.25, w: bw - 0.6, h: 0.55, fontSize: 26, bold: true, color: WHITE });
+    tx(s, "[직함 / 소속]", { x: bx + 0.35, y: by + 2.8, w: bw - 0.6, h: 0.3, fontSize: 11, color: "A9B1C2" });
+    tx(s, "전략을 설계한 사람이\n실행 현장까지 직접 이끕니다", { x: bx + 0.35, y: by + 3.25, w: bw - 0.6, h: 0.7,
+      fontSize: 13, color: WHITE, lineSpacingMultiple: 1.15 });
+
+    // connector between bands: link badge in the gap
+    s.addShape(pres.shapes.OVAL, { x: bx - 0.42, y: (y1 + bandH + y2) / 2 - 0.27, w: 0.54, h: 0.54,
+      fill: { color: EXE }, line: { color: WHITE, width: 2 }, objectName: "link-badge" });
+    s.addImage({ data: IC.linkW, x: bx - 0.29, y: (y1 + bandH + y2) / 2 - 0.14, w: 0.28, h: 0.28, altText: "연결" });
+    tx(s, "두 그룹에 동시 소속된 연결 인력", { x: 5.0, y: (y1 + bandH + y2) / 2 - 0.17, w: 3.55, h: 0.34,
+      fontSize: 11, color: MUTE, align: "right", valign: "middle", italic: true });
+
+    s.addNotes("조직도 A(계층형). 상단은 전략 자문 그룹, 하단은 실행 그룹. 강나형은 두 그룹에 모두 속하므로 두 밴드를 가로지르는 카드로 배치해 '자문과 실행이 분리되지 않는다'는 메시지를 구조로 보여줍니다. [직함 / 소속]은 실제 정보로 교체하세요.");
+  }
+
+  // ════════════════════════════════════════════════════
+  // Slide 2 — 조직도 B (교집합형)
+  // ════════════════════════════════════════════════════
+  {
+    const s = pres.addSlide({ masterName: "TITLE_ONLY", sectionTitle: "조직도" });
+    header(s, "ORGANIZATION · ALT", "자문과 실행의 교집합에 핵심 인력 배치");
+
+    const d = 4.6, cy = 1.95, lx = 2.2, rx = lx + d - 1.55; // overlap 1.55"
+    s.addShape(pres.shapes.OVAL, { x: lx, y: cy, w: d, h: d, fill: { color: ADV, transparency: 8 },
+      line: { type: "none" }, objectName: "circle-advisory" });
+    s.addShape(pres.shapes.OVAL, { x: rx, y: cy, w: d, h: d, fill: { color: EXE, transparency: 18 },
+      line: { type: "none" }, objectName: "circle-execution" });
+
+    // left circle content
+    const lcx = lx + 0.55, rcx = rx + d - 0.55 - 2.2;
+    tx(s, "STRATEGIC ADVISORY", { x: lcx, y: cy + 0.95, w: 2.2, h: 0.28, fontSize: 10, bold: true, color: "BFC9DC", charSpacing: 2 });
+    tx(s, "전략 자문", { x: lcx, y: cy + 1.22, w: 2.2, h: 0.45, fontSize: 20, bold: true, color: WHITE });
+    tx(s, [
+      { text: "윤용로", options: { breakLine: true } },
+      { text: "박수진" },
+    ], { x: lcx, y: cy + 1.95, w: 2.2, h: 1.1, fontSize: 22, bold: true, color: WHITE, paraSpaceAfter: 6 });
+
+    tx(s, "EXECUTION", { x: rcx, y: cy + 0.95, w: 2.2, h: 0.28, fontSize: 10, bold: true, color: "FFE1D6", charSpacing: 2, align: "right" });
+    tx(s, "실행", { x: rcx, y: cy + 1.22, w: 2.2, h: 0.45, fontSize: 20, bold: true, color: WHITE, align: "right" });
+    tx(s, [
+      { text: "박혜미", options: { breakLine: true } },
+      { text: "손영은" },
+    ], { x: rcx, y: cy + 1.95, w: 2.2, h: 1.1, fontSize: 22, bold: true, color: WHITE, align: "right", paraSpaceAfter: 6 });
+
+    // intersection badge
+    const ix = rx + (lx + d - rx) / 2; // center x of overlap
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: ix - 0.85, y: cy + d / 2 - 0.75, w: 1.7, h: 1.5, rectRadius: 0.12,
+      fill: { color: INK }, line: { color: WHITE, width: 1.5 }, objectName: "bridge-badge",
+      shadow: { type: "outer", color: "000000", opacity: 0.3, blur: 8, offset: 2, angle: 90 } });
+    tx(s, "강나형", { x: ix - 0.85, y: cy + d / 2 - 0.55, w: 1.7, h: 0.5, fontSize: 22, bold: true, color: WHITE, align: "center", valign: "middle" });
+    tx(s, "자문 + 실행", { x: ix - 0.85, y: cy + d / 2 + 0.02, w: 1.7, h: 0.3, fontSize: 11, bold: true, color: "FFB49E", align: "center", valign: "middle" });
+    tx(s, "[직함]", { x: ix - 0.85, y: cy + d / 2 + 0.32, w: 1.7, h: 0.28, fontSize: 10, color: "A9B1C2", align: "center", valign: "middle" });
+
+    // side captions
+    tx(s, [
+      { text: "3 + 3, 그러나 5명", options: { bold: true, color: INK, fontSize: 16, breakLine: true } },
+      { text: "자문 3인과 실행 3인이 한 사람을 공유합니다. 전략을 세운 사람이 실행에서 빠지지 않는 구조입니다.", options: { color: MUTE, fontSize: 12 } },
+    ], { x: 10.15, y: 3.0, w: 2.58, h: 1.9, valign: "top", paraSpaceAfter: 8 });
+    tx(s, [
+      { text: "읽는 법", options: { bold: true, color: INK, fontSize: 16, breakLine: true } },
+      { text: "원은 역할, 겹친 영역은 두 역할을 함께 맡는 인력입니다.", options: { color: MUTE, fontSize: 12 } },
+    ], { x: 0.6, y: 3.0, w: 1.65, h: 1.9, valign: "top", paraSpaceAfter: 8 });
+
+    s.addNotes("조직도 B(교집합형). 계층 구조 대신 역할의 겹침을 보여주는 버전입니다. 제안서·피칭에서 '시니어는 영업, 실행은 주니어'라는 클라이언트의 흔한 우려에 구조로 답하는 장표입니다. A/B 중 한 장만 사용하세요.");
+  }
+
+  // ════════════════════════════════════════════════════
+  // Slide 3 — 팀 소개 (5인 카드 + 겹치는 그룹 브래킷)
+  // ════════════════════════════════════════════════════
+  pres.addSection({ title: "팀 소개" });
+  {
+    const s = pres.addSlide({ masterName: "TITLE_ONLY", sectionTitle: "팀 소개" });
+    header(s, "TEAM", "전략가와 실행가로 구성된 5인 전담팀");
+
+    const people = [
+      { n: "윤용로", g: "adv" }, { n: "박수진", g: "adv" }, { n: "강나형", g: "both" },
+      { n: "박혜미", g: "exe" }, { n: "손영은", g: "exe" },
+    ];
+    const x0 = 0.6, gap = 0.22, cw = (12.13 - gap * 4) / 5, cy = 2.55, ch = 4.15;
+    const colX = (i) => x0 + i * (cw + gap);
+
+    // group brackets (overlap on card 3)
+    const bracket = (i0, i1, y, color, text, align) => {
+      const x = colX(i0), w = colX(i1) + cw - x;
+      s.addShape(pres.shapes.LINE, { x, y: y + 0.42, w, h: 0, line: { color, width: 2.25 } });
+      s.addShape(pres.shapes.LINE, { x, y: y + 0.42, w: 0, h: 0.16, line: { color, width: 2.25 } });
+      s.addShape(pres.shapes.LINE, { x: x + w, y: y + 0.42, w: 0, h: 0.16, line: { color, width: 2.25 } });
+      tx(s, text, { x, y, w, h: 0.34, fontSize: 13, bold: true, color, align, valign: "bottom" });
+    };
+    bracket(0, 2, 1.65, ADV, "전략 자문  STRATEGIC ADVISORY", "left");
+    bracket(2, 4, 1.98, EXE, "실행  EXECUTION", "right");
+
+    people.forEach((p, i) => {
+      const x = colX(i), dark = p.g === "both";
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: cy, w: cw, h: ch, rectRadius: 0.08,
+        fill: { color: dark ? INK : WHITE }, line: { color: dark ? INK : LINE, width: 0.75 },
+        objectName: `team-card-${i + 1}`,
+        shadow: { type: "outer", color: "000000", opacity: dark ? 0.2 : 0.07, blur: 8, offset: 2, angle: 90 } });
+      // photo
+      const pd = 1.05;
+      s.addShape(pres.shapes.OVAL, { x: x + 0.25, y: cy + 0.3, w: pd, h: pd, fill: { color: dark ? "2A3142" : BG2 },
+        line: { color: dark ? "4A5368" : LINE, width: 0.75 }, objectName: `team-photo-${i + 1}` });
+      s.addImage({ data: dark ? IC.userW : IC.user, x: x + 0.25 + 0.27, y: cy + 0.3 + 0.27, w: 0.5, h: 0.5, altText: "사진 자리" });
+      // group chip
+      const chip = p.g === "adv" ? [["자문", ADV]] : p.g === "exe" ? [["실행", EXE]] : [["자문", ADV], ["실행", EXE]];
+      chip.forEach(([t, c], k) => {
+        const chW = 0.62, chX = x + cw - 0.25 - chW, chY = cy + 0.3 + k * 0.38;
+        s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: chX, y: chY, w: chW, h: 0.3, rectRadius: 0.15,
+          fill: { color: c }, line: dark && c === ADV ? { color: "8090B0", width: 0.75 } : { type: "none" } });
+        tx(s, t, { x: chX, y: chY, w: chW, h: 0.3, fontSize: 10, bold: true, color: WHITE, align: "center", valign: "middle" });
+      });
+      tx(s, p.n, { x: x + 0.25, y: cy + 1.55, w: cw - 0.5, h: 0.48, fontSize: 22, bold: true, color: dark ? WHITE : INK });
+      tx(s, "[직함 / 소속]", { x: x + 0.25, y: cy + 2.03, w: cw - 0.5, h: 0.3, fontSize: 11, bold: true, color: dark ? "FFB49E" : (p.g === "exe" ? EXE : ADV) });
+      s.addShape(pres.shapes.LINE, { x: x + 0.25, y: cy + 2.5, w: cw - 0.5, h: 0, line: { color: dark ? "3A4256" : LINE, width: 0.75 } });
+      tx(s, [
+        { text: "[주요 경력]", options: { bullet: true, breakLine: true } },
+        { text: "[전문 분야]", options: { bullet: true, breakLine: true } },
+        { text: "[대표 프로젝트]", options: { bullet: true } },
+      ], { x: x + 0.25, y: cy + 2.65, w: cw - 0.5, h: 1.25, fontSize: 12, color: dark ? "C9CFDB" : MUTE,
+        paraSpaceAfter: 6, valign: "top" });
+    });
+
+    s.addNotes("팀 소개. 상단 브래킷 두 개가 강나형 카드에서 겹치도록 설계해, 조직도의 '교집합' 모티프를 이어갑니다. 대괄호 항목은 실제 경력으로 교체하세요. 경력은 '기관명 + 직책 + 기간' 또는 '정량 성과' 형식으로 맞추면 카드 간 밀도가 균일해집니다.");
+  }
+
+  // ════════════════════════════════════════════════════
+  // Slide 4 — 운영 방식 (자문 → 실행 → 보정)
+  // ════════════════════════════════════════════════════
+  {
+    const s = pres.addSlide({ masterName: "TITLE_ONLY", sectionTitle: "팀 소개" });
+    header(s, "HOW WE WORK", "자문이 실행으로 이어지는 운영 방식");
+
+    const steps = [
+      { no: "01", t: "진단 · 전략 설계", who: "전략 자문 그룹", m: "윤용로 · 박수진 · 강나형", d: "환경·이해관계자 분석\n핵심 메시지와 리스크 시나리오 설정", c: ADV, ic: IC.advW, tint: ADV_T },
+      { no: "02", t: "실행 · 운영", who: "실행 그룹", m: "강나형 · 박혜미 · 손영은", d: "채널·콘텐츠·미디어 실행\n일정·이슈 대응 운영", c: EXE, ic: IC.exeW, tint: EXE_T },
+      { no: "03", t: "성과 점검 · 전략 보정", who: "전 구성원", m: "5인 공동", d: "성과 지표 리뷰\n자문 그룹의 전략 재조정", c: INK, ic: IC.loopW, tint: BG2 },
+    ];
+    const x0 = 0.6, gap = 0.55, w = (12.13 - gap * 2) / 3, y = 1.95, h = 3.2;
+    steps.forEach((st, i) => {
+      const x = x0 + i * (w + gap);
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.1, fill: { color: st.tint },
+        line: { type: "none" }, objectName: `step-${st.no}` });
+      s.addShape(pres.shapes.OVAL, { x: x + 0.35, y: y + 0.35, w: 0.62, h: 0.62, fill: { color: st.c }, line: { type: "none" } });
+      s.addImage({ data: st.ic, x: x + 0.5, y: y + 0.5, w: 0.32, h: 0.32, altText: st.t });
+      tx(s, st.no, { x: x + w - 1.2, y: y + 0.3, w: 0.85, h: 0.6, fontSize: 28, bold: true, color: st.c, align: "right" });
+      tx(s, st.t, { x: x + 0.35, y: y + 1.15, w: w - 0.7, h: 0.45, fontSize: 19, bold: true, color: INK });
+      tx(s, [
+        { text: st.who, options: { bold: true, color: st.c, breakLine: true } },
+        { text: st.m, options: { color: MUTE } },
+      ], { x: x + 0.35, y: y + 1.62, w: w - 0.7, h: 0.6, fontSize: 12, paraSpaceAfter: 2 });
+      tx(s, st.d, { x: x + 0.35, y: y + 2.3, w: w - 0.7, h: 0.75, fontSize: 12, color: INK, lineSpacingMultiple: 1.2 });
+      if (i < 2) {
+        s.addShape(pres.shapes.ISOSCELES_TRIANGLE,
+          { x: x + w + 0.15, y: y + h / 2 - 0.16, w: 0.25, h: 0.32, rotate: 90, fill: { color: "B3B9C5" }, line: { type: "none" } });
+      }
+    });
+
+    // bottom key message
+    const ky = 5.5;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: ky, w: 12.13, h: 1.05, rectRadius: 0.1, fill: { color: INK },
+      line: { type: "none" }, objectName: "key-message" });
+    s.addShape(pres.shapes.OVAL, { x: 0.95, y: ky + 0.25, w: 0.55, h: 0.55, fill: { color: EXE }, line: { type: "none" } });
+    s.addImage({ data: IC.linkW, x: 1.08, y: ky + 0.38, w: 0.29, h: 0.29, altText: "연결" });
+    tx(s, [
+      { text: "No Hand-off  ", options: { bold: true, color: "FFB49E" } },
+      { text: "강나형이 01~03 전 단계에 참여해, 자문 단계의 판단이 실행 단계로 손실 없이 전달됩니다.", options: { color: WHITE } },
+    ], { x: 1.75, y: ky, w: 10.7, h: 1.05, fontSize: 15, valign: "middle" });
+
+    s.addNotes("운영 방식. 01~03 단계별 담당 그룹을 명시하고, 강나형이 모든 단계에 걸쳐 있다는 점을 하단 메시지로 정리했습니다. 단계별 세부 업무(설명 2줄)는 실제 제안 과업에 맞게 수정하세요.");
+  }
+
+  await pres.writeFile({ fileName: OUT });
+  await applyTheme(OUT, THEME);
+  console.log("wrote", OUT);
+})();
