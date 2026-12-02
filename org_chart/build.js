@@ -1168,6 +1168,175 @@ async function icon(Comp, hex, size = 256) {
   }
 
   // ════════════════════════════════════════════════════
+  // 리스크 관리 — 3안 (Mars 블루 템플릿 톤, 선 최소화)
+  // ════════════════════════════════════════════════════
+  pres.addSection({ title: "리스크 관리" });
+  const RB = { blue: "0000A0", mid: "3535C4", lite: "6E6EDB", tint: "ECEEFC", mint: "1CCFC0", yel: "F6C744", ink: "1B1B3A", mute: "5B5F7A", soft: "C5CAF5" };
+  const fa6 = require("react-icons/fa6");
+  const ric = async (name, hex) => icon(fa6[name], hex);
+  const RI = {};
+  for (const [k, n] of [["eye", "FaEye"], ["bolt", "FaBolt"], ["news", "FaNewspaper"], ["search", "FaMagnifyingGlass"],
+    ["clip", "FaClipboardList"], ["horn", "FaBullhorn"], ["warn", "FaTriangleExclamation"]]) {
+    RI[k] = await ric(n, "FFFFFF"); RI[k + "B"] = await ric(n, RB.blue);
+  }
+  const REQ = [
+    { ic: "eye", t: "빠른 인지", d: "이슈를 얼마나 빨리 인지하는가" },
+    { ic: "bolt", t: "신속한 보고 · 대응", d: "다양한 경험을 토대로 신속한 보고 · 공유,\n빠른 대응체계 가동" },
+    { ic: "news", t: "미디어 네트워크", d: "강력한 미디어 네트워크로\n우호적 메시지의 후속 기사 진행" },
+  ];
+  const STEPS = [
+    { ic: "eye", t: "상시 모니터링 · 위기 감지", d: "미디어 · SNS 부정 이슈 직접 노출\n회사 내 · 외부 부정 이슈 경고" },
+    { ic: "search", t: "상황 분석", d: "담당자 신속 보고 · PR팀 협력 강화\n사안에 따라 위기대응 T/F 구성" },
+    { ic: "clip", t: "대응방안 수립", d: "대응 문구 협의\n콘텐츠 · 채널 전략 수립" },
+    { ic: "horn", t: "공식 대응 · 사후관리", d: "모니터링 · 피드백 · 리포트" },
+  ];
+  const PRIN = ["타이밍", "진정성", "명확성", "책임감", "지속성"];
+  const PURPOSE = "기업 · 브랜드의 명성과 평판, 매출에 미칠 영향을 최소화";
+  const rHead = (s, title) => {
+    tx(s, "리스크 관리", { x: 0.6, y: 0.5, w: 4, h: 0.3, fontSize: 12, bold: true, color: RB.blue });
+    tx(s, title, { x: 0.6, y: 0.82, w: 12.1, h: 0.6, fontSize: 26, bold: true, color: RB.ink });
+  };
+  const shadow = () => ({ type: "outer", color: "000000", opacity: 0.1, blur: 10, offset: 3, angle: 90 });
+
+  // ── 1안: 순환형 (3대 요건 + CRISIS 루프)
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "리스크 관리" });
+    rHead(s, "이슈 발생 시, HSMC는 원칙대로 움직입니다");
+    tx(s, [{ text: "목적  ", options: { bold: true, color: RB.blue } }, { text: PURPOSE, options: { color: RB.mute } }],
+      { x: 0.6, y: 1.45, w: 12.1, h: 0.35, fontSize: 14 });
+
+    // left: requirements
+    tx(s, "리스크 관리 3대 필수 요건", { x: 0.6, y: 2.0, w: 4.6, h: 0.32, fontSize: 13, bold: true, color: RB.blue });
+    REQ.forEach((r, i) => {
+      const y = 2.45 + i * 1.2;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y, w: 4.6, h: 1.05, rectRadius: 0.12, fill: { color: RB.tint }, line: { type: "none" } });
+      s.addShape(pres.shapes.OVAL, { x: 0.8, y: y + 0.24, w: 0.58, h: 0.58, fill: { color: RB.blue }, line: { type: "none" } });
+      s.addImage({ data: RI[r.ic], x: 0.94, y: y + 0.38, w: 0.3, h: 0.3, altText: r.t });
+      tx(s, r.t, { x: 1.55, y: y + 0.14, w: 3.5, h: 0.34, fontSize: 15, bold: true, color: RB.ink });
+      tx(s, r.d, { x: 1.55, y: y + 0.48, w: 3.55, h: 0.5, fontSize: 10.5, color: RB.mute, valign: "top", lineSpacingMultiple: 1.05 });
+    });
+
+    // right: loop
+    const cx = 9.17, cy = 4.15, ring = 2.6, core = 1.75;
+    s.addShape(pres.shapes.OVAL, { x: cx - ring / 2, y: cy - ring / 2, w: ring, h: ring, fill: { color: "FFFFFF" },
+      line: { color: RB.mint, width: 3, dashType: "dash" }, objectName: "loop-ring" });
+    s.addShape(pres.shapes.OVAL, { x: cx - core / 2, y: cy - core / 2, w: core, h: core, fill: { color: RB.blue }, line: { type: "none" }, objectName: "crisis" });
+    s.addImage({ data: await ric("FaTriangleExclamation", RB.yel), x: cx - 0.17, y: cy - 0.68, w: 0.34, h: 0.3, altText: "위기" });
+    tx(s, [
+      { text: "CRISIS", options: { fontSize: 18, bold: true, color: "FFFFFF", breakLine: true } },
+      { text: "고객 불만 감지\n부정기사 확산", options: { fontSize: 10, color: RB.soft } },
+    ], { x: cx - core / 2, y: cy - 0.38, w: core, h: 1.0, align: "center", valign: "top" });
+
+    const cw = 2.75, ch = 1.15, pos = [[5.6, 2.0], [12.73 - cw, 2.0], [12.73 - cw, 6.3 - ch], [5.6, 6.3 - ch]];
+    const dots = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    STEPS.forEach((st, i) => {
+      const [x, y] = pos[i];
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: cw, h: ch, rectRadius: 0.1, fill: { color: "FFFFFF" },
+        line: { type: "none" }, shadow: shadow(), objectName: `loop-step-${i + 1}` });
+      tx(s, st.t, { x: x + 0.2, y: y + 0.14, w: cw - 0.35, h: 0.32, fontSize: 13, bold: true, color: RB.blue });
+      tx(s, st.d, { x: x + 0.2, y: y + 0.48, w: cw - 0.3, h: 0.6, fontSize: 10, color: RB.ink, valign: "top", lineSpacingMultiple: 1.05 });
+      const off = (ring / 2) * 0.7071, [dx, dy] = dots[i];
+      s.addShape(pres.shapes.OVAL, { x: cx + dx * off - 0.22, y: cy + dy * off - 0.22, w: 0.44, h: 0.44,
+        fill: { color: RB.mint }, line: { color: "FFFFFF", width: 2 } });
+      tx(s, String(i + 1), { x: cx + dx * off - 0.22, y: cy + dy * off - 0.22, w: 0.44, h: 0.44, fontSize: 13, bold: true,
+        color: RB.blue, align: "center", valign: "middle" });
+    });
+
+    // principles
+    tx(s, "5대 원칙", { x: 0.6, y: 6.5, w: 1.3, h: 0.45, fontSize: 13, bold: true, color: RB.blue, valign: "middle" });
+    PRIN.forEach((p, i) => {
+      const x = 1.95 + i * 2.17;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 6.5, w: 2.0, h: 0.45, rectRadius: 0.225, fill: { color: RB.blue }, line: { type: "none" } });
+      tx(s, p + "!", { x, y: 6.5, w: 2.0, h: 0.45, fontSize: 14, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+    });
+    s.addNotes("리스크 관리 1안(순환형). 왼쪽은 리스크 관리 3대 필수 요건, 오른쪽은 CRISIS를 중심으로 ① 감지 → ② 분석 → ③ 수립 → ④ 대응 · 사후관리가 시계 방향으로 도는 구조입니다. 사후관리가 다시 모니터링으로 이어진다는 의미를 담았습니다.");
+  }
+
+  // ── 2안: 쉐브론 프로세스형
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "리스크 관리" });
+    rHead(s, "빠르게 알고, 바르게 대응합니다");
+
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: 1.6, w: 12.13, h: 0.8, rectRadius: 0.1, fill: { color: RB.blue }, line: { type: "none" }, objectName: "purpose" });
+    tx(s, [
+      { text: "리스크 관리의 목적     ", options: { bold: true, color: RB.mint, fontSize: 13 } },
+      { text: PURPOSE + "합니다", options: { bold: true, color: "FFFFFF", fontSize: 18 } },
+    ], { x: 0.9, y: 1.6, w: 11.6, h: 0.8, valign: "middle" });
+
+    const tw = (12.13 - 0.5) / 3;
+    REQ.forEach((r, i) => {
+      const x = 0.6 + i * (tw + 0.25), y = 2.65;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: tw, h: 1.45, rectRadius: 0.1, fill: { color: RB.tint }, line: { type: "none" } });
+      tx(s, `0${i + 1}`, { x: x + 0.25, y: y + 0.2, w: 0.8, h: 0.5, fontSize: 26, bold: true, color: RB.mint });
+      s.addImage({ data: RI[r.ic + "B"], x: x + tw - 0.6, y: y + 0.25, w: 0.34, h: 0.34, altText: r.t });
+      tx(s, r.t, { x: x + 0.25, y: y + 0.68, w: tw - 0.5, h: 0.3, fontSize: 15, bold: true, color: RB.ink });
+      tx(s, r.d.replace("\n", " "), { x: x + 0.25, y: y + 0.98, w: tw - 0.4, h: 0.42, fontSize: 10, color: RB.mute, valign: "top" });
+    });
+
+    // process
+    const py = 4.35, ph = 0.95;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: py, w: 1.95, h: ph, rectRadius: 0.1, fill: { color: RB.yel }, line: { type: "none" }, objectName: "crisis-B" });
+    tx(s, [
+      { text: "CRISIS", options: { bold: true, color: RB.blue, fontSize: 16, breakLine: true } },
+      { text: "고객 불만 감지 · 부정기사 확산", options: { color: RB.blue, fontSize: 9 } },
+    ], { x: 0.65, y: py, w: 1.85, h: ph, align: "center", valign: "middle" });
+    const fills = [RB.blue, RB.mid, RB.lite, RB.mint];
+    const chw = 2.68, x0 = 2.55;
+    STEPS.forEach((st, i) => {
+      const x = x0 + i * (chw - 0.2);
+      s.addShape(pres.shapes.CHEVRON, { x, y: py, w: chw, h: ph, fill: { color: fills[i] }, line: { type: "none" }, objectName: `chev-${i + 1}` });
+      tx(s, st.t, { x: x + 0.5, y: py, w: chw - 0.9, h: ph, fontSize: 12, bold: true, color: i === 3 ? RB.blue : "FFFFFF", align: "center", valign: "middle" });
+      tx(s, st.d, { x: x + 0.3, y: py + ph + 0.15, w: chw - 0.4, h: 0.6, fontSize: 10, color: RB.ink, align: "center", valign: "top", lineSpacingMultiple: 1.05 });
+    });
+
+    tx(s, PRIN.flatMap((p, i) => [{ text: p, options: { color: RB.blue } }, { text: i < 4 ? "!   " : "!", options: { color: RB.mint } }]),
+      { x: 0.6, y: 6.3, w: 12.13, h: 0.6, fontSize: 24, bold: true, align: "center", valign: "middle", objectName: "principles" });
+    s.addNotes("리스크 관리 2안(프로세스형). 위에 목적, 가운데 3대 필수 요건, 아래 CRISIS에서 출발하는 4단계 대응 흐름, 맨 아래 5대 원칙입니다. 참고 장표의 구성(위기 → 단계 → 원칙)을 가로 흐름으로 재구성했습니다.");
+  }
+
+  // ── 3안: 블루 분할형
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "리스크 관리" });
+    const LW = 5.1;
+    s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: LW, h: 7.5, fill: { color: RB.blue }, line: { type: "none" }, objectName: "panel" });
+    tx(s, "RISK MANAGEMENT", { x: 0.6, y: 0.5, w: 4, h: 0.3, fontSize: 12, bold: true, color: RB.mint, charSpacing: 2 });
+    tx(s, "이슈 발생 시,\nHSMC의 기본 원칙", { x: 0.6, y: 0.85, w: 4.3, h: 1.2, fontSize: 28, bold: true, color: "FFFFFF", valign: "top", lineSpacingMultiple: 1.05 });
+    tx(s, PURPOSE + "하는 것이 리스크 관리의 목적입니다.", { x: 0.6, y: 2.15, w: 4.1, h: 0.7, fontSize: 12, color: RB.soft, valign: "top", lineSpacingMultiple: 1.15 });
+    REQ.forEach((r, i) => {
+      const y = 3.15 + i * 1.15;
+      tx(s, `0${i + 1}`, { x: 0.6, y, w: 0.8, h: 0.5, fontSize: 26, bold: true, color: RB.mint });
+      tx(s, r.t, { x: 1.45, y: y + 0.02, w: 3.3, h: 0.36, fontSize: 16, bold: true, color: "FFFFFF" });
+      tx(s, r.d, { x: 1.45, y: y + 0.4, w: 3.4, h: 0.6, fontSize: 10.5, color: RB.soft, valign: "top", lineSpacingMultiple: 1.05 });
+    });
+
+    // right: stepper
+    const RX = LW + 0.6, RW = 12.73 - RX;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: RX, y: 0.55, w: RW, h: 0.6, rectRadius: 0.3, fill: { color: RB.yel }, line: { type: "none" }, objectName: "crisis-C" });
+    s.addImage({ data: RI.warnB, x: RX + 0.25, y: 0.69, w: 0.34, h: 0.3, altText: "위기" });
+    tx(s, [{ text: "CRISIS   ", options: { bold: true } }, { text: "고객 불만 감지 · 부정기사 확산" }],
+      { x: RX + 0.75, y: 0.55, w: RW - 1, h: 0.6, fontSize: 14, color: RB.blue, valign: "middle" });
+    s.addShape(pres.shapes.RECTANGLE, { x: RX + 0.37, y: 1.5, w: 0.06, h: 3.2, fill: { color: RB.tint }, line: { type: "none" } });
+    STEPS.forEach((st, i) => {
+      const y = 1.42 + i * 1.0;
+      s.addShape(pres.shapes.OVAL, { x: RX + 0.05, y, w: 0.7, h: 0.7, fill: { color: i === 3 ? RB.mint : RB.blue }, line: { color: "FFFFFF", width: 3 } });
+      s.addImage({ data: i === 3 ? RI[st.ic + "B"] : RI[st.ic], x: RX + 0.25, y: y + 0.2, w: 0.3, h: 0.3, altText: st.t });
+      tx(s, [{ text: `STEP ${i + 1}  `, options: { color: RB.mint, bold: true, fontSize: 11 } }, { text: st.t, options: { color: RB.ink, bold: true, fontSize: 16 } }],
+        { x: RX + 1.0, y: y - 0.02, w: RW - 1.0, h: 0.38, valign: "middle" });
+      tx(s, st.d.replace("\n", "  ·  "), { x: RX + 1.0, y: y + 0.38, w: RW - 1.0, h: 0.32, fontSize: 11, color: RB.mute, valign: "top" });
+    });
+
+    // principles as circles
+    const pd = 0.98, pg = (RW - pd * 5) / 4, py = 5.85;
+    PRIN.forEach((p, i) => {
+      const x = RX + i * (pd + pg);
+      s.addShape(pres.shapes.OVAL, { x, y: py, w: pd, h: pd, fill: { color: i % 2 ? RB.tint : RB.blue }, line: { type: "none" } });
+      tx(s, p, { x, y: py, w: pd, h: pd, fontSize: 13, bold: true, color: i % 2 ? RB.blue : "FFFFFF", align: "center", valign: "middle" });
+    });
+    tx(s, "5대 원칙", { x: RX, y: py - 0.42, w: 3, h: 0.3, fontSize: 12, bold: true, color: RB.blue });
+    s.addNotes("리스크 관리 3안(블루 분할형). 왼쪽 블루 패널에 목적과 3대 필수 요건, 오른쪽에 CRISIS → STEP 1~4 세로 흐름과 5대 원칙을 원형으로 배치했습니다. 템플릿의 Mars 블루를 가장 강하게 쓰는 안입니다.");
+  }
+
+  // ════════════════════════════════════════════════════
   // 마무리 — 고객 템플릿(Mars 블루) 기준 2안
   // ════════════════════════════════════════════════════
   pres.addSection({ title: "마무리" });
