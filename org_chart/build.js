@@ -1167,6 +1167,45 @@ async function icon(Comp, hex, size = 256) {
     s.addNotes("업무 관리 B안(전환형). 왼쪽은 '일반적인 대행'과 우리 방식의 차이, 오른쪽은 월간 미팅 안건과 12개월 운영 리듬입니다. 계약 시작 월을 알 수 없어 M1~M12로 표기했으며, 분기 전략 점검은 제안 항목입니다.");
   }
 
+  // ════════════════════════════════════════════════════
+  // 마무리 — 고객 템플릿(Mars 블루) 기준 2안
+  // ════════════════════════════════════════════════════
+  pres.addSection({ title: "마무리" });
+  const T = { blue: "0000A0", yel: "F6C744", teal: "0A8F7F", mint: "1CCFC0", soft: "B9C0F5" };
+  const frame = (s) => {
+    s.background = { color: T.blue };
+    s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: 0.09, h: 7.5, fill: { color: T.yel }, line: { type: "none" }, objectName: "tpl-edge" });
+    tx(s, "THE YEAR OF MARS KOREA", { x: 0.6, y: 0.38, w: 6, h: 0.4, fontSize: 15, bold: true, color: "FFFFFF", fontFace: "Arial" });
+    s.addShape(pres.shapes.LINE, { x: 0.63, y: 0.88, w: 1.0, h: 0, line: { color: T.teal, width: 4 } });
+    tx(s, "HSMC", { x: 0.65, y: 6.3, w: 3, h: 0.7, fontSize: 32, color: T.mint, fontFace: "Arial", valign: "middle" });
+  };
+  // A안: 메시지 클로징
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "마무리" });
+    frame(s);
+    tx(s, "각 브랜드의 강점을,\n존중받는 기업의 이름으로", { x: 0.6, y: 2.2, w: 11.5, h: 1.9, fontSize: 42, bold: true,
+      color: "FFFFFF", valign: "top", lineSpacingMultiple: 1.1, objectName: "closing-message" });
+    tx(s, "전략과 실행이 하나로 연결된 파트너로, 한국마즈의 새로운 단계를 함께하겠습니다.",
+      { x: 0.6, y: 4.3, w: 11.5, h: 0.45, fontSize: 17, color: T.soft });
+    tx(s, "감사합니다", { x: 8.7, y: 6.3, w: 4.03, h: 0.7, fontSize: 24, bold: true, color: "FFFFFF", align: "right", valign: "middle" });
+    s.addNotes("마무리 A안(메시지형). 과제 이해의 핵심 문장 '각 브랜드의 강점을 장기적인 기업 평판으로'를 우리의 약속으로 바꿔 마지막에 다시 들려주고, '감사합니다'는 오른쪽 아래에 둡니다.");
+  }
+  // B안: 감사 인사 + 3가지 약속
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "마무리" });
+    frame(s);
+    tx(s, "감사합니다", { x: 0.6, y: 2.3, w: 12.13, h: 1.2, fontSize: 60, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+    const kws = ["Strategy & Execution", "Senior Expertise", "Industry & Corporate PR"];
+    const kw = 3.6, kx0 = (13.333 - kw * 3) / 2;
+    kws.forEach((k, i) => {
+      const x = kx0 + i * kw;
+      if (i > 0) s.addShape(pres.shapes.LINE, { x, y: 3.95, w: 0, h: 0.4, line: { color: "3A3ADB", width: 1 } });
+      tx(s, k, { x, y: 3.9, w: kw, h: 0.5, fontSize: 16, bold: true, color: T.mint, align: "center", valign: "middle", fontFace: "Arial" });
+    });
+    tx(s, "한국마즈 기업 대외협력팀의 전략적 PR 파트너", { x: 0.6, y: 4.6, w: 12.13, h: 0.4, fontSize: 15, color: T.soft, align: "center" });
+    s.addNotes("마무리 B안(감사 인사형). '감사합니다'를 중심에 두고, 아래에 앞서 말한 핵심 역량 3가지를 다시 한 줄로 정리했습니다.");
+  }
+
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
   console.log("wrote", OUT);
