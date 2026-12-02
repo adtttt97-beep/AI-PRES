@@ -382,6 +382,73 @@ async function icon(Comp, hex, size = 256) {
   }
 
   // ════════════════════════════════════════════════════
+  // Mars Korea — 사회공헌 · 수상 B안 (분야 × 시기 매트릭스)
+  // ════════════════════════════════════════════════════
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "Mars Korea 이해" });
+    mkHeader(s, "사람과 반려동물, 두 축으로 이어온 한국마즈의 나눔",
+      "최근 3년 사회공헌 · 수상 · 대외활동, 분야와 시기로 정리");
+
+    const L = 0.6, labW = 1.85, gx = L + labW, cols = ["상시", "2025", "2026"];
+    const cw = (12.73 - gx) / 3, hy = 2.05;
+    cols.forEach((c, i) => {
+      tx(s, c, { x: gx + i * cw + 0.12, y: hy, w: cw - 0.2, h: 0.32, fontSize: 13, bold: true,
+        color: i === 2 ? EXE : INK, valign: "bottom" });
+    });
+    s.addShape(pres.shapes.LINE, { x: L, y: hy + 0.4, w: 12.13, h: 0, line: { color: INK, width: 1.25 } });
+
+    const lanes = [
+      { n: "아동 · 취약계층", c: ADV, cells: [
+        [["푸드뱅크 제품 기부", "20년 90억 원 상당"], ["월드비전 '아침머꼬' 후원", "2022~"]],
+        [["아침머꼬 키트 2,000세트", "제작 · 전달"], ["푸드뱅크 임직원 봉사", "10월"]],
+        [["아침머꼬 후원 6,000만 원", "10월 확대"], ["누적 후원 3.5억 원", "서울 아동 73명 지원"]],
+      ] },
+      { n: "반려동물", c: EXE, cells: [
+        [["유기동물 봉사", "사료 후원"]],
+        [],
+        [["반려동물 정원 '댕댕파크'", "기업동행정원"], ["위스카스 '고양이의 날'", "8~9월 기부"], ["시저 댕댕파크 체험", "300여 명"]],
+      ] },
+      { n: "수상 · 인정", c: INK, award: true, cells: [
+        [],
+        [["보건복지부 장관상", "10월"]],
+        [["퍼스트브랜드 대상(위스카스)", "1월"], ["월드비전 '도너월' 등재", "11월"]],
+      ] },
+    ];
+    const chipH = 0.36, chipG = 0.07, pad = 0.12;
+    let y = hy + 0.4;
+    lanes.forEach((ln, li) => {
+      const maxN = Math.max(...ln.cells.map((c) => c.length), 1);
+      const h = pad * 2 + maxN * chipH + (maxN - 1) * chipG;
+      if (li % 2 === 1) s.addShape(pres.shapes.RECTANGLE, { x: L, y, w: 12.13, h, fill: { color: BG2 }, line: { type: "none" } });
+      s.addShape(pres.shapes.RECTANGLE, { x: L + 0.05, y: y + pad + 0.07, w: 0.16, h: 0.16, fill: { color: ln.c }, line: { type: "none" } });
+      tx(s, ln.n, { x: L + 0.32, y: y + pad, w: labW - 0.35, h: 0.3, fontSize: 13, bold: true, color: INK, valign: "middle" });
+      ln.cells.forEach((cell, ci) => {
+        cell.forEach(([t, d], k) => {
+          const x = gx + ci * cw + 0.12, yy = y + pad + k * (chipH + chipG), w = cw - 0.24;
+          s.addShape(pres.shapes.RECTANGLE, { x, y: yy, w, h: chipH,
+            fill: { color: ln.award ? INK : WHITE }, line: ln.award ? { type: "none" } : { color: ln.c, width: 0.75 } });
+          tx(s, [
+            { text: t, options: { bold: true, color: ln.award ? WHITE : INK } },
+            { text: "   " + d, options: { color: ln.award ? "FFB49E" : MUTE, fontSize: 10 } },
+          ], { x: x + 0.14, y: yy, w: w - 0.2, h: chipH, fontSize: 11, valign: "middle" });
+        });
+      });
+      y += h;
+      s.addShape(pres.shapes.LINE, { x: L, y, w: 12.13, h: 0, line: { color: li === lanes.length - 1 ? INK : LINE, width: li === lanes.length - 1 ? 1.25 : 0.75 } });
+    });
+
+    // flow arrow hint under time header
+    tx(s, [
+      { text: "PR 시사점  ", options: { bold: true, color: EXE } },
+      { text: "꾸준한 상시 활동이 잘 드러나지 않고, 최근 활동은 반려동물 쪽에 몰려 있어 스낵 브랜드와 연결된 기업 스토리 설계가 필요합니다", options: { color: INK } },
+    ], { x: L, y: y + 0.15, w: 12.13, h: 0.45, fontSize: 11, valign: "middle" });
+
+    tx(s, "출처: 뉴스1 · 이지경제 · 한국경제 · 데일리안 · HBN · 싱글리스트 · 서플 등 언론 보도(2025.10~2026.11) 종합",
+      { x: 0.6, y: 6.97, w: 11, h: 0.26, fontSize: 10, color: MUTE, valign: "middle" });
+    s.addNotes("사회공헌 B안(매트릭스형). 세로는 분야(아동 · 취약계층 / 반려동물 / 수상 · 인정), 가로는 시기(상시 / 2025 / 2026)입니다. 2026년 칸에 활동이 몰려 있어 최근 활동이 늘었다는 점이 한눈에 보입니다. 모두 언론 보도로 확인된 내용이며, 'PR 시사점'은 제안사 해석입니다.");
+  }
+
+  // ════════════════════════════════════════════════════
   // 과제 이해 — 공통 데이터
   // ════════════════════════════════════════════════════
   const phImg = async (w, h, label) => {
