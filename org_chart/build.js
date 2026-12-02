@@ -303,6 +303,85 @@ async function icon(Comp, hex, size = 256) {
   }
 
   // ════════════════════════════════════════════════════
+  // Mars Korea — 사회공헌 · 수상 · 대외활동 (최근 3년)
+  // ════════════════════════════════════════════════════
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "Mars Korea 이해" });
+    mkHeader(s, "사람과 반려동물, 두 축으로 이어온 한국마즈의 나눔",
+      "최근 3년(2024~2026) 사회공헌 · 수상 · 대외활동");
+
+    // stats
+    const stats = [
+      [[["90", 28], ["억 원", 14]], "푸드뱅크 제품 기부 · 20년 누적"],
+      [[["3.5", 28], ["억 원", 14]], "월드비전 아침머꼬 후원 · 5년 누적"],
+      [[["10", 28], ["%", 14]], "위스카스 판매 중량 적립 · 2026"],
+    ];
+    const sg = 0.3, sw = (8.2 - sg * 2) / 3, sy = 1.98;
+    stats.forEach(([num, lab], i) => {
+      const x = 0.6 + i * (sw + sg);
+      s.addShape(pres.shapes.LINE, { x, y: sy, w: sw, h: 0, line: { color: INK, width: 1.25 } });
+      tx(s, num.map(([t, f]) => ({ text: t, options: { fontSize: f, bold: true, color: INK } })), { x, y: sy + 0.1, w: sw, h: 0.55, valign: "bottom" });
+      tx(s, lab, { x, y: sy + 0.7, w: sw, h: 0.3, fontSize: 11, color: MUTE });
+    });
+
+    // CSR two sub-columns
+    const ry = 3.35, cw = (8.2 - 0.3) / 2;
+    const items = [
+      { h: "아동 · 취약계층", c: ADV, list: [
+        ["2022~", "월드비전 '아침머꼬' 후원", "2026년 6,000만 원으로 확대 · 서울 초 · 중학교 7곳 아동 73명 아침 지원"],
+        ["2025", "아침머꼬 키트 2,000세트", "결식 우려 아동 · 청소년에 직접 제작 · 전달"],
+        ["2025.10", "푸드뱅크 임직원 봉사", "스니커즈 · 트윅스 · BE-KIND 등 제품 기부, '사랑의 나눔 꾸러미' 제작"],
+      ] },
+      { h: "반려동물", c: EXE, list: [
+        ["2026", "반려동물 정원 '댕댕파크' 조성", "서울국제정원박람회 기업동행정원 · 양재 매헌시민의숲, 임직원 봉사로 관리"],
+        ["2026.08", "위스카스 '고양이의 날' 캠페인", "판매 중량 10% 적립 → 대한수의사회 · 고양이 보호단체 디어레이 전달"],
+        ["2026", "시저 댕댕파크 체험 행사", "반려인 소비자 300여 명 참여"],
+      ] },
+    ];
+    items.forEach((col, ci) => {
+      const x = 0.6 + ci * (cw + 0.3);
+      tx(s, [{ text: "사회공헌  ", options: { color: MUTE } }, { text: col.h, options: { color: col.c, bold: true } }],
+        { x, y: ry, w: cw, h: 0.32, fontSize: 13, valign: "middle" });
+      s.addShape(pres.shapes.LINE, { x, y: ry + 0.38, w: cw, h: 0, line: { color: INK, width: 1.25 } });
+      col.list.forEach(([d, t, desc], i) => {
+        const y = ry + 0.5 + i * 0.82;
+        tx(s, d, { x, y, w: 0.85, h: 0.3, fontSize: 11, bold: true, color: col.c });
+        tx(s, t, { x: x + 0.9, y, w: cw - 0.9, h: 0.3, fontSize: 12, bold: true, color: INK });
+        tx(s, desc, { x: x + 0.9, y: y + 0.3, w: cw - 0.9, h: 0.45, fontSize: 10, color: MUTE, valign: "top", lineSpacingMultiple: 1.05 });
+      });
+    });
+
+    // Implication
+    const iy = 6.3;
+    s.addShape(pres.shapes.LINE, { x: 0.6, y: iy, w: 8.2, h: 0, line: { color: LINE, width: 0.75 } });
+    tx(s, [
+      { text: "PR 시사점  ", options: { bold: true, color: EXE } },
+      { text: "20년간 이어온 나눔이 활동 · 브랜드별로 흩어져 있어, 하나의 기업 스토리로 엮을 여지가 큽니다", options: { color: INK } },
+    ], { x: 0.6, y: iy + 0.08, w: 8.2, h: 0.45, fontSize: 11, valign: "middle" });
+
+    // Right: awards
+    const ax = 9.15, aw = 12.73 - ax;
+    s.addShape(pres.shapes.RECTANGLE, { x: ax, y: 1.98, w: aw, h: 4.85, fill: { color: INK }, line: { type: "none" }, objectName: "awards" });
+    tx(s, "수상 · 인정", { x: ax + 0.3, y: 2.15, w: aw - 0.6, h: 0.35, fontSize: 15, bold: true, color: WHITE });
+    const aws = [
+      ["2025.10", "보건복지부 장관상", "2025 푸드뱅크 나눔 페스티벌 우수 기부기업 · 20년간 90억 원 상당 제품 기부 공로"],
+      ["2026.01", "2026 대한민국 퍼스트브랜드 대상", "펫푸드(반려묘 습식사료) 부문 · 위스카스"],
+      ["2026.11", "월드비전 '도너월' 등재", "아침머꼬 누적 후원 3억 원 돌파"],
+    ];
+    aws.forEach(([d, t, desc], i) => {
+      const y = 2.75 + i * 1.3;
+      if (i > 0) s.addShape(pres.shapes.LINE, { x: ax + 0.3, y: y - 0.15, w: aw - 0.6, h: 0, line: { color: "3A4256", width: 0.75 } });
+      tx(s, d, { x: ax + 0.3, y, w: aw - 0.6, h: 0.28, fontSize: 11, bold: true, color: "FFB49E" });
+      tx(s, t, { x: ax + 0.3, y: y + 0.28, w: aw - 0.6, h: 0.32, fontSize: 13, bold: true, color: WHITE });
+      tx(s, desc, { x: ax + 0.3, y: y + 0.62, w: aw - 0.6, h: 0.5, fontSize: 10, color: "C9CFDB", valign: "top", lineSpacingMultiple: 1.05 });
+    });
+
+    tx(s, "출처: 뉴스1 · 이지경제 · 한국경제 · 데일리안 · HBN · 싱글리스트 · 서플 등 언론 보도(2025.10~2026.11) 종합",
+      { x: 0.6, y: 6.97, w: 11, h: 0.26, fontSize: 10, color: MUTE, valign: "middle" });
+    s.addNotes("한국마즈 사회공헌 · 수상 · 대외활동(최근 3년). 모두 언론 보도로 확인된 내용만 넣었습니다. 2023년 대한수의사회 사료 10톤 기부, 2023년 11월 그리니즈 기부 등은 3년 범위 밖이라 제외했습니다. 'PR 시사점'은 제안사 해석이므로 필요 시 삭제하세요.");
+  }
+
+  // ════════════════════════════════════════════════════
   // 과제 이해 — 공통 데이터
   // ════════════════════════════════════════════════════
   const phImg = async (w, h, label) => {
