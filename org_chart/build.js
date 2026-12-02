@@ -1347,7 +1347,7 @@ async function icon(Comp, hex, size = 256) {
   const STG = [
     { no: "0", ko: "즉각 보고", en: "Threat Identified", c: "C8102E", t: "FFFFFF", d: "긴급 뉴스 인지 즉시 한국마즈 담당자에게 알림 · 보고" },
     { no: "1", ko: "확대 보고 · 이슈 진단", en: "Escalation", c: "F2B705", t: RB.ink, d: "한국마즈 담당자에게 연락, 1차 피드백을 해당 채널에 게재 · 온라인 채널 내 이슈 진단" },
-    { no: "1-2", ko: "실행안 논의", en: "Stakeholder Discussion", c: "8A8F99", t: "FFFFFF", d: "한국마즈 담당자가 위기관리 TF와 위험 수준 결론 · 실행안 논의, HSMC는 최대 48시간 실시간 모니터링" },
+    { no: "1-2", ko: "실행안 논의", en: "Stakeholder Discussion", c: "8A8F99", t: "FFFFFF", d: "한국마즈 담당자가 위기관리 TF와 위험 수준 결론 · 실행안 논의, HSMC는 위기 발생 후 48시간 집중 실시간 모니터링" },
     { no: "2-3", ko: "대응 실행", en: "Action Taken", c: "3A3F4B", t: "FFFFFF", d: "HSMC가 작성한 초기 대응 입장문 · Q&A로 1차 공식 대응, 비상 대책안 실행" },
     { no: "3+", ko: "모니터링 · 팔로업", en: "Follow-up", c: "16161D", t: "FFFFFF", d: "HSMC 모니터링 지속, 한국마즈 담당자와 위기관리 TF의 사후 대책 마련" },
   ];
@@ -1356,7 +1356,7 @@ async function icon(Comp, hex, size = 256) {
   for (const [n] of KIT) { KI[n] = await ric(n, "FFFFFF"); KIB[n] = await ric(n, RB.blue); }
   const COMMIT = [
     ["FaBell", "긴급 뉴스 즉시 알림", "Mars Korea · 글로벌 Mars · 브랜드 관련"],
-    ["FaClock", "최대 48시간 실시간 모니터링", "위기 발생 시"],
+    ["FaClock", "48시간 집중 실시간 모니터링", "위기 발생 후"],
     ["FaFilePen", "초기 대응 입장문 · Q&A 작성", "1차 공식 대응 지원"],
   ];
   const CI = {}, CIB = {};
