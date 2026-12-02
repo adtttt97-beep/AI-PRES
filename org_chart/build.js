@@ -1337,6 +1337,172 @@ async function icon(Comp, hex, size = 256) {
   }
 
   // ════════════════════════════════════════════════════
+  // 사안별 프로세스 매뉴얼화 — 3안
+  // ════════════════════════════════════════════════════
+  const SEV = [
+    { n: "심각", c: "C8102E", t: "FFFFFF", items: ["법적 응대가 필요한 경우", "질문 · 댓글이 소비자 정서에 반감을 사거나 법적 이슈가 있는 경우", "제품 · 서비스에 대한 심각한 부정적 사실을 다루는 경우"] },
+    { n: "주시 필요", c: "F2B705", t: RB.ink, items: ["담당자의 응대안 확인이 필요한 경우", "이슈 상황은 아니나 객관적 · 부정적 사실을 다루는 경우"] },
+    { n: "일반", c: "7A8599", t: "FFFFFF", items: ["긍정 · 부정과 무관한 단순 정보 문의 등 자연스럽게 응대할 수 있는 경우"] },
+  ];
+  const STG = [
+    { no: "0", ko: "즉각 보고", en: "Threat Identified", c: "C8102E", t: "FFFFFF", d: "HSMC 담당자가 한국마즈 담당자에게 즉시 보고" },
+    { no: "1", ko: "확대 보고 · 이슈 진단", en: "Escalation", c: "F2B705", t: RB.ink, d: "한국마즈 담당자에게 연락, 1차 피드백을 해당 채널에 게재 · 온라인 채널 내 이슈 진단" },
+    { no: "1-2", ko: "실행안 논의", en: "Stakeholder Discussion", c: "8A8F99", t: "FFFFFF", d: "한국마즈 담당자가 위기관리 TF와 위험 수준 결론 · 실행안 논의, HSMC는 모니터링 지속" },
+    { no: "2-3", ko: "대응 실행", en: "Action Taken", c: "3A3F4B", t: "FFFFFF", d: "실행안 · 비상 대책안 실행, 매뉴얼 기반 1차 공식 대응(예: 사과문)" },
+    { no: "3+", ko: "모니터링 · 팔로업", en: "Follow-up", c: "16161D", t: "FFFFFF", d: "HSMC 모니터링 지속, 한국마즈 담당자와 위기관리 TF의 사후 대책 마련" },
+  ];
+  const KIT = [["FaFileLines", "홀딩 스테이트먼트"], ["FaCircleQuestion", "예상 Q&A"], ["FaUserTie", "대변인 지정"], ["FaAddressBook", "이해관계자 연락망"], ["FaNewspaper", "미디어 리스트"]];
+  const KI = {}, KIB = {};
+  for (const [n] of KIT) { KI[n] = await ric(n, "FFFFFF"); KIB[n] = await ric(n, RB.blue); }
+  const SUBS = [
+    "체계적인 위기관리 프로세스로 이슈를 신속하게 파악하고, 사안에 맞게 대응 · 조치합니다",
+    "HSMC와 한국마즈 담당자가 긴밀히 협의하며 전략적 컨설팅과 대응 전략을 수립합니다",
+  ];
+  const mHead = (s, title) => {
+    tx(s, "리스크 관리", { x: 0.6, y: 0.45, w: 4, h: 0.3, fontSize: 12, bold: true, color: RB.blue });
+    tx(s, title, { x: 0.6, y: 0.75, w: 12.1, h: 0.55, fontSize: 26, bold: true, color: RB.ink });
+    tx(s, SUBS.map((t, i) => ({ text: t, options: { breakLine: i === 0 } })), { x: 0.6, y: 1.32, w: 12.1, h: 0.6, fontSize: 12, color: RB.mute, valign: "top", paraSpaceAfter: 2 });
+  };
+
+  // ── 1안: 분류 → 대응 2단계
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "리스크 관리" });
+    mHead(s, "사안별 프로세스 매뉴얼화");
+
+    const stepTag = (x, y, k, t) => {
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 0.95, h: 0.32, rectRadius: 0.16, fill: { color: RB.blue }, line: { type: "none" } });
+      tx(s, k, { x, y, w: 0.95, h: 0.32, fontSize: 10, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+      tx(s, t, { x: x + 1.05, y, w: 3, h: 0.32, fontSize: 14, bold: true, color: RB.ink, valign: "middle" });
+    };
+    // A. classify
+    const LX = 0.6, LW = 4.35;
+    stepTag(LX, 2.05, "STEP 1", "사안 분류");
+    const hs = [1.45, 1.15, 0.95];
+    let y = 2.5;
+    SEV.forEach((v, i) => {
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: LX, y, w: LW, h: hs[i], rectRadius: 0.1, fill: { color: RB.tint }, line: { type: "none" } });
+      s.addShape(pres.shapes.OVAL, { x: LX + 0.2, y: y + 0.18, w: 0.32, h: 0.32, fill: { color: v.c }, line: { type: "none" } });
+      tx(s, v.n, { x: LX + 0.62, y: y + 0.14, w: 3, h: 0.4, fontSize: 15, bold: true, color: RB.ink, valign: "middle" });
+      tx(s, v.items.map((t, k) => ({ text: t, options: { bullet: true, breakLine: k < v.items.length - 1 } })),
+        { x: LX + 0.62, y: y + 0.52, w: LW - 0.8, h: hs[i] - 0.6, fontSize: 10, color: RB.mute, valign: "top", paraSpaceAfter: 1 });
+      y += hs[i] + 0.12;
+    });
+
+    // arrow
+    s.addShape(pres.shapes.RIGHT_ARROW, { x: 5.08, y: 4.05, w: 0.42, h: 0.5, fill: { color: RB.mint }, line: { type: "none" } });
+
+    // B. stages
+    const RX = 5.65, RW = 12.73 - RX;
+    stepTag(RX, 2.05, "STEP 2", "단계별 대응");
+    STG.forEach((st, i) => {
+      const yy = 2.5 + i * 0.75, h = 0.66;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: RX, y: yy, w: RW, h, rectRadius: 0.08, fill: { color: i % 2 ? "FFFFFF" : RB.tint }, line: { type: "none" } });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: RX + 0.1, y: yy + 0.08, w: 0.75, h: h - 0.16, rectRadius: 0.08, fill: { color: st.c }, line: { type: "none" } });
+      tx(s, st.no, { x: RX + 0.1, y: yy + 0.08, w: 0.75, h: h - 0.16, fontSize: 15, bold: true, color: st.t, align: "center", valign: "middle" });
+      tx(s, [{ text: st.ko, options: { bold: true, color: RB.ink, fontSize: 12, breakLine: true } }, { text: st.en, options: { color: RB.mute, fontSize: 9 } }],
+        { x: RX + 1.0, y: yy, w: 1.9, h, valign: "middle" });
+      tx(s, st.d, { x: RX + 2.95, y: yy, w: RW - 3.1, h, fontSize: 10.5, color: RB.ink, valign: "middle", lineSpacingMultiple: 1.05 });
+    });
+
+    // toolkit
+    const ky = 6.35;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: ky, w: 12.13, h: 0.62, rectRadius: 0.1, fill: { color: RB.blue }, line: { type: "none" }, objectName: "toolkit" });
+    tx(s, "사전 준비 키트", { x: 0.85, y: ky, w: 1.6, h: 0.62, fontSize: 12, bold: true, color: RB.mint, valign: "middle" });
+    const kw = (12.73 - 2.6 - 0.2) / 5;
+    KIT.forEach(([ic, t], i) => {
+      const x = 2.6 + i * kw;
+      s.addImage({ data: KI[ic], x, y: ky + 0.19, w: 0.24, h: 0.24, altText: t });
+      tx(s, t, { x: x + 0.33, y: ky, w: kw - 0.4, h: 0.62, fontSize: 12, bold: true, color: "FFFFFF", valign: "middle" });
+    });
+    s.addNotes("사안별 프로세스 매뉴얼화 1안(2단계형). STEP 1에서 사안을 심각 · 주시 필요 · 일반으로 분류하고, STEP 2에서 0 → 3+ 단계로 대응합니다. 하단은 사전에 준비해 두는 위기관리 키트 5종입니다.");
+  }
+
+  // ── 2안: 심각도 게이지 + 에스컬레이션 계단
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "리스크 관리" });
+    mHead(s, "사안별 프로세스 매뉴얼화");
+
+    // gauge (low → high)
+    const gy = 2.1, order = [SEV[2], SEV[1], SEV[0]], gw = 12.13 / 3;
+    order.forEach((v, i) => {
+      const x = 0.6 + i * gw;
+      s.addShape(i === 2 ? pres.shapes.PENTAGON : pres.shapes.RECTANGLE, { x, y: gy, w: gw - (i < 2 ? 0.04 : 0), h: 0.42,
+        fill: { color: v.c }, line: { type: "none" } });
+      tx(s, v.n, { x: x + 0.2, y: gy, w: gw - 0.4, h: 0.42, fontSize: 13, bold: true, color: v.t, valign: "middle" });
+      tx(s, v.items.join(" / "), { x: x + 0.2, y: gy + 0.5, w: gw - 0.35, h: 0.65, fontSize: 10, color: RB.mute, valign: "top", lineSpacingMultiple: 1.05 });
+    });
+    tx(s, "낮음", { x: 0.6, y: gy - 0.3, w: 1, h: 0.25, fontSize: 9, color: RB.mute });
+    tx(s, "높음", { x: 11.73, y: gy - 0.3, w: 1, h: 0.25, fontSize: 9, color: RB.mute, align: "right" });
+
+    // staircase
+    const base = 6.25, sw = (12.13 - 0.12 * 4) / 5, heights = [1.7, 1.95, 2.2, 2.45, 2.7];
+    STG.forEach((st, i) => {
+      const x = 0.6 + i * (sw + 0.12), h = heights[i], y = base - h;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: sw, h, rectRadius: 0.08, fill: { color: st.c }, line: { type: "none" }, objectName: `stair-${i + 1}` });
+      tx(s, st.no, { x: x + 0.18, y: y + 0.12, w: sw - 0.3, h: 0.5, fontSize: 24, bold: true, color: st.t });
+      tx(s, [{ text: st.ko, options: { bold: true, fontSize: 12, breakLine: true } }, { text: st.en, options: { fontSize: 9 } }],
+        { x: x + 0.18, y: y + 0.62, w: sw - 0.3, h: 0.5, color: st.t, valign: "top" });
+      tx(s, st.d, { x: x + 0.18, y: y + 1.12, w: sw - 0.3, h: h - 1.2, fontSize: 9.5, color: st.t, valign: "top", lineSpacingMultiple: 1.05 });
+    });
+
+    // toolkit pills
+    const ky = 6.42;
+    tx(s, "사전 준비 키트", { x: 0.6, y: ky, w: 1.6, h: 0.42, fontSize: 12, bold: true, color: RB.blue, valign: "middle" });
+    const pw = (12.73 - 2.25 - 0.1 * 4) / 5;
+    KIT.forEach(([ic, t], i) => {
+      const x = 2.25 + i * (pw + 0.1);
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: ky, w: pw, h: 0.42, rectRadius: 0.21, fill: { color: RB.tint }, line: { type: "none" } });
+      s.addImage({ data: KIB[ic], x: x + 0.2, y: ky + 0.1, w: 0.22, h: 0.22, altText: t });
+      tx(s, t, { x: x + 0.5, y: ky, w: pw - 0.55, h: 0.42, fontSize: 11, bold: true, color: RB.blue, valign: "middle" });
+    });
+    s.addNotes("사안별 프로세스 매뉴얼화 2안(계단형). 위쪽은 심각도 게이지(일반 → 주시 필요 → 심각), 아래쪽은 0 → 3+ 단계가 계단처럼 올라가며 대응 수위가 높아지는 구조입니다.");
+  }
+
+  // ── 3안: 블루 분할 + 타임라인
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "리스크 관리" });
+    const LW = 4.2;
+    s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: LW, h: 7.5, fill: { color: RB.blue }, line: { type: "none" }, objectName: "panel" });
+    tx(s, "CRISIS MANUAL", { x: 0.6, y: 0.5, w: 3.4, h: 0.3, fontSize: 12, bold: true, color: RB.mint, charSpacing: 2 });
+    tx(s, "사안별\n프로세스 매뉴얼화", { x: 0.6, y: 0.85, w: 3.4, h: 1.2, fontSize: 26, bold: true, color: "FFFFFF", valign: "top", lineSpacingMultiple: 1.05 });
+    tx(s, SUBS.map((t, i) => ({ text: t, options: { breakLine: i === 0 } })), { x: 0.6, y: 2.2, w: 3.3, h: 1.6, fontSize: 11, color: RB.soft, valign: "top", paraSpaceAfter: 8, lineSpacingMultiple: 1.1 });
+    tx(s, "사전 준비 키트", { x: 0.6, y: 4.15, w: 3.3, h: 0.3, fontSize: 13, bold: true, color: RB.mint });
+    KIT.forEach(([ic, t], i) => {
+      const y = 4.6 + i * 0.48;
+      s.addShape(pres.shapes.OVAL, { x: 0.6, y, w: 0.36, h: 0.36, fill: { color: RB.mid }, line: { type: "none" } });
+      s.addImage({ data: KI[ic], x: 0.68, y: y + 0.08, w: 0.2, h: 0.2, altText: t });
+      tx(s, t, { x: 1.1, y, w: 2.8, h: 0.36, fontSize: 12, bold: true, color: "FFFFFF", valign: "middle" });
+    });
+
+    // right top: severity traffic lights
+    const RX = LW + 0.55, RW = 12.73 - RX;
+    tx(s, "사안 분류", { x: RX, y: 0.5, w: 3, h: 0.32, fontSize: 14, bold: true, color: RB.ink });
+    const cw = (RW - 0.3) / 3;
+    SEV.forEach((v, i) => {
+      const x = RX + i * (cw + 0.15), y = 0.95;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: cw, h: 2.2, rectRadius: 0.1, fill: { color: "FFFFFF" }, line: { type: "none" }, shadow: shadow() });
+      s.addShape(pres.shapes.OVAL, { x: x + 0.22, y: y + 0.22, w: 0.55, h: 0.55, fill: { color: v.c }, line: { color: "FFFFFF", width: 3 } });
+      tx(s, v.n, { x: x + 0.9, y: y + 0.22, w: cw - 1.0, h: 0.55, fontSize: 15, bold: true, color: RB.ink, valign: "middle" });
+      tx(s, v.items.map((t, k) => ({ text: t, options: { bullet: true, breakLine: k < v.items.length - 1 } })),
+        { x: x + 0.22, y: y + 0.92, w: cw - 0.4, h: 1.2, fontSize: 9.5, color: RB.mute, valign: "top", paraSpaceAfter: 2 });
+    });
+
+    // right bottom: timeline
+    tx(s, "단계별 대응", { x: RX, y: 3.5, w: 3, h: 0.32, fontSize: 14, bold: true, color: RB.ink });
+    const ty = 4.3, nw = RW / 5;
+    s.addShape(pres.shapes.RECTANGLE, { x: RX + nw / 2, y: ty + 0.3, w: RW - nw, h: 0.1, fill: { color: RB.tint }, line: { type: "none" } });
+    STG.forEach((st, i) => {
+      const cx = RX + i * nw + nw / 2;
+      s.addShape(pres.shapes.OVAL, { x: cx - 0.35, y: ty, w: 0.7, h: 0.7, fill: { color: st.c }, line: { color: "FFFFFF", width: 3 } });
+      tx(s, st.no, { x: cx - 0.35, y: ty, w: 0.7, h: 0.7, fontSize: st.no.length > 1 ? 12 : 15, bold: true, color: st.t, align: "center", valign: "middle" });
+      tx(s, [{ text: st.ko.replace(" · 이슈 진단", " · 진단"), options: { bold: true, color: RB.ink, fontSize: 12, breakLine: true } }, { text: st.en, options: { color: RB.blue, fontSize: 9 } }],
+        { x: cx - nw / 2 + 0.05, y: ty + 0.85, w: nw - 0.1, h: 0.62, align: "center", valign: "top" });
+      tx(s, st.d, { x: cx - nw / 2 + 0.08, y: ty + 1.5, w: nw - 0.16, h: 1.2, fontSize: 9.5, color: RB.mute, align: "center", valign: "top", lineSpacingMultiple: 1.05 });
+    });
+    s.addNotes("사안별 프로세스 매뉴얼화 3안(블루 분할형). 왼쪽 블루 패널에 목적과 사전 준비 키트, 오른쪽 위에 사안 분류 3단계, 아래에 0 → 3+ 대응 타임라인을 배치했습니다.");
+  }
+
+  // ════════════════════════════════════════════════════
   // 마무리 — 고객 템플릿(Mars 블루) 기준 2안
   // ════════════════════════════════════════════════════
   pres.addSection({ title: "마무리" });
