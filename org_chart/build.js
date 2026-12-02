@@ -102,6 +102,207 @@ async function icon(Comp, hex, size = 256) {
   };
 
   // ════════════════════════════════════════════════════
+  // Mars Korea 이해 — 공통 데이터
+  // ════════════════════════════════════════════════════
+  const MK = {
+    timeline: [
+      ["1992.03", "한국마즈(유) 설립"],
+      ["2019", "GPTW 대한민국 일하기 좋은 100대 기업 10년 연속"],
+      ["2020", "GPTW 아시아 일하기 좋은 기업 3년 연속"],
+      ["2024.06", "이두호 대표이사 선임"],
+      ["2025.12", "Mars, Kellanova 인수 완료"],
+      ["2026.09", "켈로그 · 프링글스 통합 운영, 첫 통합 타운홀"],
+    ],
+    portfolio: [
+      { c: "초콜릿", b: "스니커즈 · M&M'S · 트윅스 · 도브 · 몰티져스" },
+      { c: "껌 · 민트 · 캔디", b: "이클립스 · 스키틀즈" },
+      { c: "시리얼", b: "켈로그", n: true },
+      { c: "견과류 바", b: "BE-KIND" },
+      { c: "짭짤한 스낵", b: "프링글스", n: true },
+      { c: "펫케어", b: "시저 · 위스카스 · 그리니즈", out: true },
+    ],
+    principles: [
+      ["Q", "Quality", "품질", "디테일까지 타협 없는 결과물"],
+      ["R", "Responsibility", "책임", "지시를 기다리지 않는 주인의식"],
+      ["M", "Mutuality", "상호이익", "모든 이해관계자와 함께 이익"],
+      ["E", "Efficiency", "효율", "적은 자원으로 더 큰 가치"],
+      ["F", "Freedom", "자유", "책임이 따르는 자유"],
+    ],
+    source: "출처: 한국마즈 · Mars, Incorporated 공식 발표, 언론 보도(2024.06~2026.09) 종합",
+  };
+  const mkHeader = (s, title, sub) => {
+    tx(s, "Mars Korea 이해", { x: 0.6, y: 0.5, w: 4, h: 0.3, fontSize: 12, bold: true, color: EXE });
+    tx(s, title, { x: 0.6, y: 0.82, w: 12.1, h: 0.6, fontSize: 26, bold: true, color: INK });
+    if (sub) tx(s, sub, { x: 0.6, y: 1.42, w: 12.1, h: 0.35, fontSize: 14, color: MUTE });
+  };
+
+  // ════════════════════════════════════════════════════
+  // Mars Korea A안 — 팩트시트형 (숫자 4 + 연혁 · 포트폴리오 · 리더십/원칙)
+  // ════════════════════════════════════════════════════
+  pres.addSection({ title: "Mars Korea 이해" });
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "Mars Korea 이해" });
+    mkHeader(s, "스낵 · 시리얼 · 펫케어를 아우르는 한국마즈의 새로운 단계",
+      "1992년 설립 이후 34년, Mars의 Kellanova 인수로 국내 사업 포트폴리오가 확장되었습니다");
+
+    // Stats
+    const stats = [
+      [[["1992", 28]], "한국마즈(유) 설립 · 03.01"],
+      [[["2,004.7", 28], ["억 원", 14]], "2025 매출액"],
+      [[["232.0", 28], ["억 원", 14]], "2025 영업이익 · 영업이익률 약 11.6%"],
+      [[["650", 28], ["억 달러+", 14]], "Mars 글로벌 매출 · Kellanova 합산\n2025 기준 · 어소시에이트 17만 명+"],
+    ];
+    const sg = 0.25, sw = (12.13 - sg * 3) / 4, sy = 1.98;
+    stats.forEach(([num, lab], i) => {
+      const x = 0.6 + i * (sw + sg);
+      s.addShape(pres.shapes.LINE, { x, y: sy, w: sw, h: 0, line: { color: INK, width: 1.25 } });
+      tx(s, num.map(([t, f]) => ({ text: t, options: { fontSize: f, bold: true, color: i === 3 ? ADV : INK } })),
+        { x, y: sy + 0.1, w: sw, h: 0.55, valign: "bottom" });
+      tx(s, lab, { x, y: sy + 0.7, w: sw, h: 0.45, fontSize: 11, color: MUTE, valign: "top", lineSpacingMultiple: 1.05 });
+    });
+
+    const ry = 3.45;
+    const colHead = (x, w, t) => {
+      tx(s, t, { x, y: ry, w, h: 0.32, fontSize: 13, bold: true, color: INK, valign: "middle" });
+      s.addShape(pres.shapes.LINE, { x, y: ry + 0.38, w, h: 0, line: { color: INK, width: 1.25 } });
+    };
+
+    // Col 1: timeline
+    const c1 = 0.6, w1 = 3.95;
+    colHead(c1, w1, "연혁");
+    s.addShape(pres.shapes.LINE, { x: c1 + 0.06, y: ry + 0.62, w: 0, h: 2.45, line: { color: LINE, width: 1 } });
+    MK.timeline.forEach(([yr, t], i) => {
+      const y = ry + 0.5 + i * 0.49, last = i === MK.timeline.length - 1;
+      s.addShape(pres.shapes.OVAL, { x: c1, y: y + 0.12, w: 0.12, h: 0.12, fill: { color: last ? EXE : INK }, line: { type: "none" } });
+      tx(s, yr, { x: c1 + 0.25, y, w: 0.8, h: 0.36, fontSize: 11, bold: true, color: last ? EXE : INK, valign: "top" });
+      tx(s, t, { x: c1 + 1.05, y, w: w1 - 1.05, h: 0.46, fontSize: 11, color: last ? INK : MUTE, bold: last, valign: "top", lineSpacingMultiple: 1.0 });
+    });
+
+    // Col 2: portfolio
+    const c2 = 4.9, w2 = 4.05;
+    colHead(c2, w2, "브랜드 포트폴리오");
+    let py = ry + 0.5;
+    MK.portfolio.forEach((p) => {
+      const h = p.b.length > 18 ? 0.62 : 0.44;
+      tx(s, p.c, { x: c2, y: py, w: 1.2, h: 0.36, fontSize: 11, bold: true, color: p.out ? "A7AEBB" : MUTE, valign: "top" });
+      tx(s, p.b, { x: c2 + 1.25, y: py, w: w2 - 1.25 - (p.n || p.out ? 0.85 : 0), h, fontSize: 12, bold: true,
+        color: p.out ? "A7AEBB" : INK, valign: "top", lineSpacingMultiple: 1.05 });
+      if (p.n) {
+        s.addShape(pres.shapes.RECTANGLE, { x: c2 + w2 - 0.6, y: py + 0.02, w: 0.6, h: 0.26, fill: { color: EXE }, line: { type: "none" } });
+        tx(s, "NEW", { x: c2 + w2 - 0.6, y: py + 0.02, w: 0.6, h: 0.26, fontSize: 10, bold: true, color: WHITE, align: "center", valign: "middle" });
+      }
+      if (p.out) tx(s, "RFP 범위 외", { x: c2 + w2 - 0.85, y: py, w: 0.85, h: 0.3, fontSize: 10, color: "A7AEBB", align: "right" });
+      py += h;
+    });
+
+    // Col 3: leader + principles
+    const c3 = 9.3, w3 = 12.73 - c3;
+    s.addShape(pres.shapes.RECTANGLE, { x: c3, y: ry, w: w3, h: 1.85, fill: { color: INK }, line: { type: "none" }, objectName: "leader" });
+    tx(s, [
+      { text: "이두호 대표이사", options: { fontSize: 14, bold: true, color: WHITE, breakLine: true } },
+      { text: "2024.06 선임 · 통합 사업 총괄", options: { fontSize: 10, color: "FFB49E", breakLine: true } },
+      { text: "바이어스도르프 · 유니레버 · 다이슨 코리아,\n페르페티 반 멜 동북아 총괄(2021~)", options: { fontSize: 10, color: "C9CFDB", breakLine: true } },
+      { text: "“한국에서 마즈가 새로운 단계로 나아가는 중요한 이정표”", options: { fontSize: 11, bold: true, color: WHITE } },
+    ], { x: c3 + 0.25, y: ry + 0.15, w: w3 - 0.45, h: 1.6, valign: "top", paraSpaceAfter: 5 });
+
+    const py3 = ry + 2.05;
+    tx(s, "The Five Principles", { x: c3, y: py3, w: w3, h: 0.3, fontSize: 12, bold: true, color: INK });
+    const bw = (w3 - 0.08 * 4) / 5;
+    MK.principles.forEach(([L, en, ko], i) => {
+      const x = c3 + i * (bw + 0.08), mut = L === "M";
+      s.addShape(pres.shapes.RECTANGLE, { x, y: py3 + 0.38, w: bw, h: bw, fill: { color: mut ? EXE : INK }, line: { type: "none" } });
+      tx(s, L, { x, y: py3 + 0.38, w: bw, h: bw, fontSize: 20, bold: true, color: WHITE, align: "center", valign: "middle" });
+      tx(s, ko, { x: x - 0.05, y: py3 + 0.42 + bw, w: bw + 0.1, h: 0.28, fontSize: 10, bold: mut, color: mut ? EXE : INK, align: "center" });
+    });
+
+    tx(s, MK.source, { x: 0.6, y: 6.97, w: 10, h: 0.26, fontSize: 10, color: MUTE, valign: "middle" });
+    s.addNotes("Mars Korea 이해 A안(팩트시트형). 상단 숫자 4개, 하단 연혁 · 포트폴리오 · 리더십과 5대 원칙. 펫케어는 이번 RFP 범위 밖이라 회색으로 표시했습니다. Mars 글로벌 수치는 2025년 Kellanova 합산 기준(Mars 발표)입니다. 영업이익률 11.6%는 232.03억 ÷ 2,004.7억으로 계산한 값입니다.");
+  }
+
+  // ════════════════════════════════════════════════════
+  // Mars Korea B안 — 스토리형 (가로 연혁 + 무엇을 · 누가 ·어떻게)
+  // ════════════════════════════════════════════════════
+  {
+    const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "Mars Korea 이해" });
+    tx(s, "Mars Korea 이해", { x: 0.6, y: 0.5, w: 4, h: 0.3, fontSize: 12, bold: true, color: EXE });
+    tx(s, "통합 원년을 맞은 한국마즈,\n새로운 단계의 출발점에 서다", { x: 0.6, y: 0.82, w: 6.7, h: 1.15, fontSize: 26, bold: true, color: INK,
+      valign: "top", lineSpacingMultiple: 1.05 });
+
+    // stats right
+    const st = [["1992", "", "설립"], ["2,004.7", "억 원", "2025 매출액"], ["232.0", "억 원", "2025 영업이익"]];
+    const sx0 = 7.45, sw = (12.73 - sx0) / 3;
+    st.forEach(([n, u, l], i) => {
+      const x = sx0 + i * sw;
+      if (i > 0) s.addShape(pres.shapes.LINE, { x: x - 0.1, y: 0.9, w: 0, h: 0.85, line: { color: LINE, width: 0.75 } });
+      tx(s, [{ text: n, options: { fontSize: 22, bold: true, color: INK } }, { text: u, options: { fontSize: 11, bold: true, color: INK } }],
+        { x, y: 0.82, w: sw - 0.15, h: 0.55, valign: "bottom" });
+      tx(s, l, { x, y: 1.4, w: sw - 0.15, h: 0.3, fontSize: 11, color: MUTE });
+    });
+    tx(s, "Mars 2025 매출 650억 달러+ · 어소시에이트 17만 명+ (Kellanova 합산)",
+      { x: sx0, y: 1.78, w: 12.73 - sx0, h: 0.28, fontSize: 10, color: ADV });
+
+    // horizontal timeline
+    const ly = 2.62, n = MK.timeline.length, cw = 12.13 / n;
+    s.addShape(pres.shapes.RECTANGLE, { x: 0.6 + cw * (n - 1), y: 2.3, w: cw, h: 1.45, fill: { color: EXE_T }, line: { type: "none" }, objectName: "now" });
+    s.addShape(pres.shapes.LINE, { x: 0.6, y: ly, w: 12.13, h: 0, line: { color: INK, width: 1.25 } });
+    MK.timeline.forEach(([yr, t], i) => {
+      const x = 0.6 + i * cw, last = i === n - 1;
+      s.addShape(pres.shapes.OVAL, { x: x + 0.15, y: ly - 0.08, w: 0.16, h: 0.16, fill: { color: last ? EXE : INK }, line: { color: WHITE, width: 1.5 } });
+      tx(s, yr, { x: x + 0.15, y: ly + 0.18, w: cw - 0.25, h: 0.32, fontSize: 14, bold: true, color: last ? EXE : INK });
+      tx(s, t, { x: x + 0.15, y: ly + 0.52, w: cw - 0.3, h: 0.55, fontSize: 10, color: last ? INK : MUTE, bold: last, valign: "top", lineSpacingMultiple: 1.0 });
+    });
+
+    // three columns
+    const ty = 4.05, g = 0.35, w = (12.13 - g * 2) / 3, bh = 2.75;
+    const head = (x, k, t) => {
+      tx(s, [{ text: k + "  ", options: { color: EXE, bold: true } }, { text: t, options: { color: INK, bold: true } }],
+        { x, y: ty, w, h: 0.32, fontSize: 13, valign: "middle" });
+      s.addShape(pres.shapes.LINE, { x, y: ty + 0.38, w, h: 0, line: { color: INK, width: 1.25 } });
+    };
+    // 무엇을
+    const x1 = 0.6;
+    head(x1, "WHAT", "브랜드 포트폴리오");
+    const base = MK.portfolio.filter((p) => !p.n), added = MK.portfolio.filter((p) => p.n);
+    s.addShape(pres.shapes.RECTANGLE, { x: x1, y: ty + 0.52, w, h: 1.42, fill: { color: BG2 }, line: { type: "none" } });
+    tx(s, "기존", { x: x1 + 0.15, y: ty + 0.6, w: 1, h: 0.25, fontSize: 10, bold: true, color: ADV });
+    tx(s, base.map((p, i) => ({ text: `${p.c}  `, options: { bold: true, color: p.out ? "A7AEBB" : MUTE } }))
+      .flatMap((r, i) => [r, { text: base[i].b + (base[i].out ? " (범위 외)" : ""), options: { bold: true, color: base[i].out ? "A7AEBB" : INK, breakLine: i < base.length - 1 } }]),
+      { x: x1 + 0.15, y: ty + 0.86, w: w - 0.3, h: 1.05, fontSize: 10, valign: "top", lineSpacingMultiple: 1.12 });
+    s.addShape(pres.shapes.RECTANGLE, { x: x1, y: ty + 2.04, w, h: 0.71, fill: { color: EXE_T }, line: { type: "none" } });
+    tx(s, "+ Kellanova", { x: x1 + 0.15, y: ty + 2.1, w: 1.5, h: 0.25, fontSize: 10, bold: true, color: EXE });
+    tx(s, added.flatMap((p, i) => [{ text: `${p.c}  `, options: { bold: true, color: MUTE } }, { text: p.b + (i === 0 ? "     " : ""), options: { bold: true, color: INK } }]),
+      { x: x1 + 0.15, y: ty + 2.38, w: w - 0.3, h: 0.3, fontSize: 11, valign: "top" });
+
+    // 누가
+    const x2 = 0.6 + w + g;
+    head(x2, "WHO", "리더십");
+    tx(s, [
+      { text: "이두호 대표이사", options: { fontSize: 15, bold: true, color: INK, breakLine: true } },
+      { text: "2024.06 선임 · 켈로그 · 프링글스 포함 통합 사업 총괄", options: { fontSize: 10, color: EXE, breakLine: true } },
+      { text: "바이어스도르프 · 유니레버 · 다이슨 코리아\n페르페티 반 멜 동북아 총괄(2021~)", options: { fontSize: 10, color: MUTE } },
+    ], { x: x2, y: ty + 0.52, w, h: 1.15, valign: "top", paraSpaceAfter: 4 });
+    s.addShape(pres.shapes.RECTANGLE, { x: x2, y: ty + 1.75, w, h: 1.0, fill: { color: INK }, line: { type: "none" } });
+    tx(s, [
+      { text: "“이번 변화는 한국에서 마즈가 새로운 단계로 나아가는 중요한 이정표”", options: { fontSize: 12, bold: true, color: WHITE, breakLine: true } },
+      { text: "2026.09 첫 통합 타운홀", options: { fontSize: 10, color: "FFB49E" } },
+    ], { x: x2 + 0.2, y: ty + 1.75, w: w - 0.4, h: 1.0, valign: "middle", paraSpaceAfter: 3 });
+
+    // 어떻게
+    const x3 = 0.6 + (w + g) * 2;
+    head(x3, "HOW", "The Five Principles");
+    MK.principles.forEach(([L, en, ko, d], i) => {
+      const y = ty + 0.52 + i * 0.45, mut = L === "M";
+      s.addShape(pres.shapes.RECTANGLE, { x: x3, y: y + 0.04, w: 0.34, h: 0.34, fill: { color: mut ? EXE : INK }, line: { type: "none" } });
+      tx(s, L, { x: x3, y: y + 0.04, w: 0.34, h: 0.34, fontSize: 12, bold: true, color: WHITE, align: "center", valign: "middle" });
+      tx(s, [{ text: en + "  ", options: { bold: true, color: mut ? EXE : INK } }, { text: d, options: { color: MUTE } }],
+        { x: x3 + 0.45, y, w: w - 0.45, h: 0.42, fontSize: 10.5, valign: "middle" });
+    });
+
+    tx(s, MK.source, { x: 0.6, y: 6.97, w: 10, h: 0.26, fontSize: 10, color: MUTE, valign: "middle" });
+    s.addNotes("Mars Korea 이해 B안(스토리형). 상단 연혁을 가로로 펼치고 2026.09 통합을 '지금'으로 강조했습니다. 하단은 WHAT(포트폴리오: 기존 + Kellanova) · WHO(리더십) · HOW(5대 원칙)입니다. Mutuality는 1947년 포레스트 마즈 시니어가 정의한 마즈 고유의 가치라 주황으로 강조했습니다.");
+  }
+
+  // ════════════════════════════════════════════════════
   // 과제 이해 — 공통 데이터
   // ════════════════════════════════════════════════════
   const phImg = async (w, h, label) => {
