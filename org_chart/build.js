@@ -1345,15 +1345,35 @@ async function icon(Comp, hex, size = 256) {
     { n: "일반", c: "7A8599", t: "FFFFFF", items: ["긍정 · 부정과 무관한 단순 정보 문의 등 자연스럽게 응대할 수 있는 경우"] },
   ];
   const STG = [
-    { no: "0", ko: "즉각 보고", en: "Threat Identified", c: "C8102E", t: "FFFFFF", d: "HSMC 담당자가 한국마즈 담당자에게 즉시 보고" },
+    { no: "0", ko: "즉각 보고", en: "Threat Identified", c: "C8102E", t: "FFFFFF", d: "긴급 뉴스 인지 즉시 한국마즈 담당자에게 알림 · 보고" },
     { no: "1", ko: "확대 보고 · 이슈 진단", en: "Escalation", c: "F2B705", t: RB.ink, d: "한국마즈 담당자에게 연락, 1차 피드백을 해당 채널에 게재 · 온라인 채널 내 이슈 진단" },
-    { no: "1-2", ko: "실행안 논의", en: "Stakeholder Discussion", c: "8A8F99", t: "FFFFFF", d: "한국마즈 담당자가 위기관리 TF와 위험 수준 결론 · 실행안 논의, HSMC는 모니터링 지속" },
-    { no: "2-3", ko: "대응 실행", en: "Action Taken", c: "3A3F4B", t: "FFFFFF", d: "실행안 · 비상 대책안 실행, 매뉴얼 기반 1차 공식 대응(예: 사과문)" },
+    { no: "1-2", ko: "실행안 논의", en: "Stakeholder Discussion", c: "8A8F99", t: "FFFFFF", d: "한국마즈 담당자가 위기관리 TF와 위험 수준 결론 · 실행안 논의, HSMC는 최대 48시간 실시간 모니터링" },
+    { no: "2-3", ko: "대응 실행", en: "Action Taken", c: "3A3F4B", t: "FFFFFF", d: "HSMC가 작성한 초기 대응 입장문 · Q&A로 1차 공식 대응, 비상 대책안 실행" },
     { no: "3+", ko: "모니터링 · 팔로업", en: "Follow-up", c: "16161D", t: "FFFFFF", d: "HSMC 모니터링 지속, 한국마즈 담당자와 위기관리 TF의 사후 대책 마련" },
   ];
   const KIT = [["FaFileLines", "홀딩 스테이트먼트"], ["FaCircleQuestion", "예상 Q&A"], ["FaUserTie", "대변인 지정"], ["FaAddressBook", "이해관계자 연락망"], ["FaNewspaper", "미디어 리스트"]];
   const KI = {}, KIB = {};
   for (const [n] of KIT) { KI[n] = await ric(n, "FFFFFF"); KIB[n] = await ric(n, RB.blue); }
+  const COMMIT = [
+    ["FaBell", "긴급 뉴스 즉시 알림", "Mars Korea · 글로벌 Mars · 브랜드 관련"],
+    ["FaClock", "최대 48시간 실시간 모니터링", "위기 발생 시"],
+    ["FaFilePen", "초기 대응 입장문 · Q&A 작성", "1차 공식 대응 지원"],
+  ];
+  const CI = {}, CIB = {};
+  for (const [n] of COMMIT) { CI[n] = await ric(n, "FFFFFF"); CIB[n] = await ric(n, RB.blue); }
+  const SUB1 = "체계적인 위기관리 프로세스와 한국마즈 담당자와의 긴밀한 협의로, 이슈를 신속하게 파악하고 대응합니다";
+  const commitRow = (s, y) => {
+    tx(s, "HSMC 대응 약속", { x: 0.6, y, w: 1.55, h: 0.55, fontSize: 12, bold: true, color: RB.blue, valign: "middle" });
+    const x0 = 2.2, w = (12.73 - x0 - 0.24) / 3;
+    COMMIT.forEach(([ic, t, d], i) => {
+      const x = x0 + i * (w + 0.12);
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h: 0.55, rectRadius: 0.1, fill: { color: RB.mint }, line: { type: "none" }, objectName: `commit-${i + 1}` });
+      s.addShape(pres.shapes.OVAL, { x: x + 0.14, y: y + 0.1, w: 0.35, h: 0.35, fill: { color: RB.blue }, line: { type: "none" } });
+      s.addImage({ data: CI[ic], x: x + 0.22, y: y + 0.18, w: 0.19, h: 0.19, altText: t });
+      tx(s, [{ text: t, options: { bold: true, fontSize: 11, color: RB.blue, breakLine: true } }, { text: d, options: { fontSize: 9, color: RB.ink } }],
+        { x: x + 0.6, y, w: w - 0.7, h: 0.55, valign: "middle" });
+    });
+  };
   const SUBS = [
     "체계적인 위기관리 프로세스로 이슈를 신속하게 파악하고, 사안에 맞게 대응 · 조치합니다",
     "HSMC와 한국마즈 담당자가 긴밀히 협의하며 전략적 컨설팅과 대응 전략을 수립합니다",
@@ -1361,7 +1381,8 @@ async function icon(Comp, hex, size = 256) {
   const mHead = (s, title) => {
     tx(s, "리스크 관리", { x: 0.6, y: 0.45, w: 4, h: 0.3, fontSize: 12, bold: true, color: RB.blue });
     tx(s, title, { x: 0.6, y: 0.75, w: 12.1, h: 0.55, fontSize: 26, bold: true, color: RB.ink });
-    tx(s, SUBS.map((t, i) => ({ text: t, options: { breakLine: i === 0 } })), { x: 0.6, y: 1.32, w: 12.1, h: 0.6, fontSize: 12, color: RB.mute, valign: "top", paraSpaceAfter: 2 });
+    tx(s, SUB1, { x: 0.6, y: 1.3, w: 12.1, h: 0.3, fontSize: 12, color: RB.mute, valign: "top" });
+    commitRow(s, 1.68);
   };
 
   // ── 1안: 분류 → 대응 2단계
@@ -1376,9 +1397,9 @@ async function icon(Comp, hex, size = 256) {
     };
     // A. classify
     const LX = 0.6, LW = 4.35;
-    stepTag(LX, 2.05, "STEP 1", "사안 분류");
-    const hs = [1.45, 1.15, 0.95];
-    let y = 2.5;
+    stepTag(LX, 2.33, "STEP 1", "사안 분류");
+    const hs = [1.42, 1.05, 0.85];
+    let y = 2.75;
     SEV.forEach((v, i) => {
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: LX, y, w: LW, h: hs[i], rectRadius: 0.1, fill: { color: RB.tint }, line: { type: "none" } });
       s.addShape(pres.shapes.OVAL, { x: LX + 0.2, y: y + 0.18, w: 0.32, h: 0.32, fill: { color: v.c }, line: { type: "none" } });
@@ -1389,13 +1410,13 @@ async function icon(Comp, hex, size = 256) {
     });
 
     // arrow
-    s.addShape(pres.shapes.RIGHT_ARROW, { x: 5.08, y: 4.05, w: 0.42, h: 0.5, fill: { color: RB.mint }, line: { type: "none" } });
+    s.addShape(pres.shapes.RIGHT_ARROW, { x: 5.08, y: 4.3, w: 0.42, h: 0.5, fill: { color: RB.mint }, line: { type: "none" } });
 
     // B. stages
     const RX = 5.65, RW = 12.73 - RX;
-    stepTag(RX, 2.05, "STEP 2", "단계별 대응");
+    stepTag(RX, 2.33, "STEP 2", "단계별 대응");
     STG.forEach((st, i) => {
-      const yy = 2.5 + i * 0.75, h = 0.66;
+      const yy = 2.75 + i * 0.71, h = 0.63;
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: RX, y: yy, w: RW, h, rectRadius: 0.08, fill: { color: i % 2 ? "FFFFFF" : RB.tint }, line: { type: "none" } });
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: RX + 0.1, y: yy + 0.08, w: 0.75, h: h - 0.16, rectRadius: 0.08, fill: { color: st.c }, line: { type: "none" } });
       tx(s, st.no, { x: RX + 0.1, y: yy + 0.08, w: 0.75, h: h - 0.16, fontSize: 15, bold: true, color: st.t, align: "center", valign: "middle" });
@@ -1405,14 +1426,14 @@ async function icon(Comp, hex, size = 256) {
     });
 
     // toolkit
-    const ky = 6.35;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: ky, w: 12.13, h: 0.62, rectRadius: 0.1, fill: { color: RB.blue }, line: { type: "none" }, objectName: "toolkit" });
-    tx(s, "사전 준비 키트", { x: 0.85, y: ky, w: 1.6, h: 0.62, fontSize: 12, bold: true, color: RB.mint, valign: "middle" });
+    const ky = 6.38;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: ky, w: 12.13, h: 0.55, rectRadius: 0.1, fill: { color: RB.blue }, line: { type: "none" }, objectName: "toolkit" });
+    tx(s, "사전 준비 키트", { x: 0.85, y: ky, w: 1.6, h: 0.55, fontSize: 12, bold: true, color: RB.mint, valign: "middle" });
     const kw = (12.73 - 2.6 - 0.2) / 5;
     KIT.forEach(([ic, t], i) => {
       const x = 2.6 + i * kw;
-      s.addImage({ data: KI[ic], x, y: ky + 0.19, w: 0.24, h: 0.24, altText: t });
-      tx(s, t, { x: x + 0.33, y: ky, w: kw - 0.4, h: 0.62, fontSize: 12, bold: true, color: "FFFFFF", valign: "middle" });
+      s.addImage({ data: KI[ic], x, y: ky + 0.155, w: 0.24, h: 0.24, altText: t });
+      tx(s, t, { x: x + 0.33, y: ky, w: kw - 0.4, h: 0.55, fontSize: 12, bold: true, color: "FFFFFF", valign: "middle" });
     });
     s.addNotes("사안별 프로세스 매뉴얼화 1안(2단계형). STEP 1에서 사안을 심각 · 주시 필요 · 일반으로 분류하고, STEP 2에서 0 → 3+ 단계로 대응합니다. 하단은 사전에 준비해 두는 위기관리 키트 5종입니다.");
   }
@@ -1423,7 +1444,7 @@ async function icon(Comp, hex, size = 256) {
     mHead(s, "사안별 프로세스 매뉴얼화");
 
     // gauge (low → high)
-    const gy = 2.1, order = [SEV[2], SEV[1], SEV[0]], gw = 12.13 / 3;
+    const gy = 2.55, order = [SEV[2], SEV[1], SEV[0]], gw = 12.13 / 3;
     order.forEach((v, i) => {
       const x = 0.6 + i * gw;
       s.addShape(i === 2 ? pres.shapes.PENTAGON : pres.shapes.RECTANGLE, { x, y: gy, w: gw - (i < 2 ? 0.04 : 0), h: 0.42,
@@ -1431,11 +1452,11 @@ async function icon(Comp, hex, size = 256) {
       tx(s, v.n, { x: x + 0.2, y: gy, w: gw - 0.4, h: 0.42, fontSize: 13, bold: true, color: v.t, valign: "middle" });
       tx(s, v.items.join(" / "), { x: x + 0.2, y: gy + 0.5, w: gw - 0.35, h: 0.65, fontSize: 10, color: RB.mute, valign: "top", lineSpacingMultiple: 1.05 });
     });
-    tx(s, "낮음", { x: 0.6, y: gy - 0.3, w: 1, h: 0.25, fontSize: 9, color: RB.mute });
-    tx(s, "높음", { x: 11.73, y: gy - 0.3, w: 1, h: 0.25, fontSize: 9, color: RB.mute, align: "right" });
+    tx(s, "낮음", { x: 0.6, y: gy - 0.27, w: 1, h: 0.25, fontSize: 9, color: RB.mute });
+    tx(s, "높음", { x: 11.73, y: gy - 0.27, w: 1, h: 0.25, fontSize: 9, color: RB.mute, align: "right" });
 
     // staircase
-    const base = 6.25, sw = (12.13 - 0.12 * 4) / 5, heights = [1.7, 1.95, 2.2, 2.45, 2.7];
+    const base = 6.3, sw = (12.13 - 0.12 * 4) / 5, heights = [1.65, 1.85, 2.05, 2.25, 2.45];
     STG.forEach((st, i) => {
       const x = 0.6 + i * (sw + 0.12), h = heights[i], y = base - h;
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: sw, h, rectRadius: 0.08, fill: { color: st.c }, line: { type: "none" }, objectName: `stair-${i + 1}` });
@@ -1446,7 +1467,7 @@ async function icon(Comp, hex, size = 256) {
     });
 
     // toolkit pills
-    const ky = 6.42;
+    const ky = 6.45;
     tx(s, "사전 준비 키트", { x: 0.6, y: ky, w: 1.6, h: 0.42, fontSize: 12, bold: true, color: RB.blue, valign: "middle" });
     const pw = (12.73 - 2.25 - 0.1 * 4) / 5;
     KIT.forEach(([ic, t], i) => {
@@ -1465,13 +1486,20 @@ async function icon(Comp, hex, size = 256) {
     s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: LW, h: 7.5, fill: { color: RB.blue }, line: { type: "none" }, objectName: "panel" });
     tx(s, "CRISIS MANUAL", { x: 0.6, y: 0.5, w: 3.4, h: 0.3, fontSize: 12, bold: true, color: RB.mint, charSpacing: 2 });
     tx(s, "사안별\n프로세스 매뉴얼화", { x: 0.6, y: 0.85, w: 3.4, h: 1.2, fontSize: 26, bold: true, color: "FFFFFF", valign: "top", lineSpacingMultiple: 1.05 });
-    tx(s, SUBS.map((t, i) => ({ text: t, options: { breakLine: i === 0 } })), { x: 0.6, y: 2.2, w: 3.3, h: 1.6, fontSize: 11, color: RB.soft, valign: "top", paraSpaceAfter: 8, lineSpacingMultiple: 1.1 });
-    tx(s, "사전 준비 키트", { x: 0.6, y: 4.15, w: 3.3, h: 0.3, fontSize: 13, bold: true, color: RB.mint });
+    tx(s, SUB1, { x: 0.6, y: 2.12, w: 3.3, h: 0.75, fontSize: 11, color: RB.soft, valign: "top", lineSpacingMultiple: 1.1 });
+    tx(s, "HSMC 대응 약속", { x: 0.6, y: 2.98, w: 3.3, h: 0.3, fontSize: 13, bold: true, color: RB.mint });
+    COMMIT.forEach(([ic, t, d], i) => {
+      const y = 3.38 + i * 0.62;
+      s.addShape(pres.shapes.OVAL, { x: 0.6, y: y + 0.04, w: 0.4, h: 0.4, fill: { color: RB.mint }, line: { type: "none" } });
+      s.addImage({ data: CIB[ic], x: 0.7, y: y + 0.14, w: 0.2, h: 0.2, altText: t });
+      tx(s, [{ text: t, options: { bold: true, fontSize: 12, color: "FFFFFF", breakLine: true } }, { text: d, options: { fontSize: 9, color: RB.soft } }],
+        { x: 1.12, y, w: 2.95, h: 0.5, valign: "middle" });
+    });
+    tx(s, "사전 준비 키트", { x: 0.6, y: 5.35, w: 3.3, h: 0.3, fontSize: 13, bold: true, color: RB.mint });
     KIT.forEach(([ic, t], i) => {
-      const y = 4.6 + i * 0.48;
-      s.addShape(pres.shapes.OVAL, { x: 0.6, y, w: 0.36, h: 0.36, fill: { color: RB.mid }, line: { type: "none" } });
-      s.addImage({ data: KI[ic], x: 0.68, y: y + 0.08, w: 0.2, h: 0.2, altText: t });
-      tx(s, t, { x: 1.1, y, w: 2.8, h: 0.36, fontSize: 12, bold: true, color: "FFFFFF", valign: "middle" });
+      const y = 5.72 + i * 0.33;
+      s.addImage({ data: KI[ic], x: 0.68, y: y + 0.06, w: 0.18, h: 0.18, altText: t });
+      tx(s, t, { x: 1.12, y, w: 2.8, h: 0.3, fontSize: 11, color: "FFFFFF", valign: "middle" });
     });
 
     // right top: severity traffic lights
